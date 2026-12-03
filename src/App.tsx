@@ -1,8 +1,6 @@
-export default function App() {
-  return (
-    <main>
-      <h1>Gevelsanering</h1>
-      <p>Hello world!</p>
-    </main>
-  );
-}
+import { RouterProvider } from "react-router/dom"
+import { router } from "@/router"
+
+const App = () => <RouterProvider router={router} />
+
+export default App

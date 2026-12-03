@@ -1,20 +1,17 @@
-:root {
-  font-family: sans-serif;
-  color: #202020;
-  background: #fff;
+/* Amsterdam Design System: the .ams-* classes, the tokens on :root and the font. */
+@import "@amsterdam/design-system-assets/font/index.css";
+@import "@amsterdam/design-system-css/dist/index.css";
+@import "@amsterdam/design-system-tokens/dist/index.css";
+@import "@amsterdam/design-system-tokens/dist/compact.css";
+@import "./styles/design-system-overrides.css";
+
+/* The page itself: no margin around it, and the font and line height for the
+   few texts outside the components of the design system. */
+html {
+  line-height: 1.15;
 }
 
 body {
   margin: 0;
-}
-
-main {
-  max-width: 64rem;
-  margin: 0 auto;
-  padding: 2rem;
-  border-top: 4px solid #ec0000;
-}
-
-h1 {
-  font-size: 2rem;
+  font-family: var(--ams-typography-font-family);
 }
