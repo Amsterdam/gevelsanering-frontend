@@ -25,7 +25,7 @@ push:
 	$(dc) push
 
 test:
-	echo "No tests available"
+	npm test
 dev:
 	npm start
 

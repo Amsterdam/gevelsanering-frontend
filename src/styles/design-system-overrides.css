@@ -1,0 +1,14 @@
+/* Overrides of the default Amsterdam Design System styles. */
+
+/*
+ * A menu label does not break where the browser thinks fit, only where it has
+ * a soft hyphen (­).
+ */
+.ams-menu__link {
+  hyphens: manual;
+}
+
+/* A grid inside a grid cell: no page margins of its own. */
+.grid-in-cell {
+  padding-inline: 0;
+}
