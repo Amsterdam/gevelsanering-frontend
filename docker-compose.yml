@@ -1,0 +1,8 @@
+services:
+  gevelsanering-frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${REGISTRY:-127.0.0.1:5001}/${REPOSITORY:-ams-woon/gevelsanering/frontend}:${VERSION:-latest}
+    ports:
+      - "${PORT:-8081}:8000"
