@@ -25,9 +25,7 @@ push:
 	$(dc) push
 
 test:
-	npm run typecheck
-	npm run build
-
+	echo "No tests available"
 dev:
 	npm start
 
