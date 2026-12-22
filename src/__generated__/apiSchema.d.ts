@@ -362,6 +362,8 @@ export interface operations {
             query?: {
                 /** @description Number of results to return per page. */
                 limit?: number;
+                /** @description Filter by a case-insensitive partial match on the project name. */
+                naam?: string;
                 /** @description The initial index from which to return the results. */
                 offset?: number;
             };
