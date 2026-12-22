@@ -4,6 +4,7 @@ import {
   Button,
   Column,
   Heading,
+  Link,
   Pagination,
   Paragraph,
 } from "@amsterdam/design-system-react"
@@ -21,7 +22,15 @@ const columns = [
   {
     key: "id",
     title: "Projectnummer",
-    render: (project: UitvoeringsProject) => project.id,
+    render: (project: UitvoeringsProject) => (
+      <Link
+        href={`/saneringsprojecten/${project.saneringsproject}/uitvoeringsprojecten/${project.id}`}
+        linkComponent={RouterLink}
+        aria-label={`Uitvoeringsproject ${project.id}`}
+      >
+        {project.id}
+      </Link>
+    ),
   },
   {
     key: "contactpersoon",

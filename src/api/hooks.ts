@@ -14,6 +14,10 @@ type ProjectAddressParameters = NonNullable<
 >
 type UitvoeringsProjectList =
   operations["saneringsprojecten_uitvoeringsprojecten_list"]["responses"][200]["content"]["application/json"]
+type UitvoeringsProject =
+  operations["uitvoeringsprojecten_retrieve"]["responses"][200]["content"]["application/json"]
+type UitvoeringsAdresList =
+  operations["uitvoeringsprojecten_adressen_list"]["responses"][200]["content"]["application/json"]
 
 export const PROJECTS_PAGE_SIZE = 20
 
@@ -106,6 +110,37 @@ export function useSaneringsprojectUitvoeringsprojecten(
       })
       return fetchApi<UitvoeringsProjectList>(
         `saneringsprojecten/${id}/uitvoeringsprojecten/?${search}`,
+        signal,
+      )
+    },
+  })
+}
+
+export function useUitvoeringsProject(id: number) {
+  return useQuery({
+    queryKey: ["uitvoeringsprojecten", id],
+    queryFn: ({ signal }) =>
+      fetchApi<UitvoeringsProject>(`uitvoeringsprojecten/${id}/`, signal),
+  })
+}
+
+export function useUitvoeringsProjectAdressen(id: number, pagina: number) {
+  const parameters = {
+    limit: PROJECTS_PAGE_SIZE,
+    offset: (pagina - 1) * PROJECTS_PAGE_SIZE,
+  } satisfies NonNullable<
+    operations["uitvoeringsprojecten_adressen_list"]["parameters"]["query"]
+  >
+
+  return useQuery({
+    queryKey: ["uitvoeringsprojecten", id, "adressen", parameters],
+    queryFn: ({ signal }) => {
+      const search = new URLSearchParams({
+        limit: String(parameters.limit),
+        offset: String(parameters.offset),
+      })
+      return fetchApi<UitvoeringsAdresList>(
+        `uitvoeringsprojecten/${id}/adressen/?${search}`,
         signal,
       )
     },

@@ -318,14 +318,10 @@ it("opens project details with contact information and paginated address statuse
 it("supports a direct detail URL without a contact person or addresses", async () => {
   fetchMock
     .mockResolvedValueOnce(Response.json({ id: 9, naam: "Noord" }))
-    .mockResolvedValueOnce(uitvoeringsProjectList([]))
     .mockResolvedValueOnce(addressList([]))
   renderPage("/saneringsprojecten/9")
 
   expect(await screen.findByText("Geen contactpersoon opgegeven.")).toBeTruthy()
-  await screen.findByText(
-    "Geen uitvoeringsprojecten gevonden in dit saneringsproject.",
-  )
   fireEvent.click(screen.getByRole("tab", { name: "Adressen" }))
   expect(
     await screen.findByText("Geen adressen gevonden in dit project."),
@@ -338,7 +334,7 @@ it("supports a direct detail URL without a contact person or addresses", async (
     expect.anything(),
   )
   expect(fetchMock).toHaveBeenNthCalledWith(
-    3,
+    2,
     "https://api.example.test/api/v1/saneringsprojecten/9/adressen/?limit=20&offset=0",
     expect.anything(),
   )
@@ -375,7 +371,7 @@ it("reports project loading errors and only requests uitvoeringsprojecten after 
     .mockResolvedValueOnce(new Response(null, { status: 500 }))
     .mockResolvedValueOnce(Response.json(projectDetails))
     .mockResolvedValueOnce(uitvoeringsProjectList([]))
-  renderPage("/saneringsprojecten/1")
+  renderPage("/saneringsprojecten/1?tabblad=uitvoeringsprojecten")
 
   await screen.findByRole("alert")
   expect(
@@ -384,7 +380,9 @@ it("reports project loading errors and only requests uitvoeringsprojecten after 
   expect(fetchMock).toHaveBeenCalledTimes(1)
   fireEvent.click(screen.getByRole("button", { name: "Opnieuw proberen" }))
 
-  expect(await screen.findByText("Anna")).toBeTruthy()
+  expect(
+    await screen.findByRole("heading", { name: "Centrum", level: 1 }),
+  ).toBeTruthy()
   await screen.findByText(
     "Geen uitvoeringsprojecten gevonden in dit saneringsproject.",
   )
@@ -547,7 +545,7 @@ it("keeps the address filters available when no addresses match", async () => {
   expect(screen.queryByRole("table")).toBeNull()
 })
 
-it("shows contact information and uitvoeringsprojecten in General and loads addresses only on their tab", async () => {
+it("shows contact information in General and loads each list only on its own tab", async () => {
   fetchMock.mockImplementation(async (input) => {
     const url = new URL(String(input))
     switch (url.pathname) {
@@ -578,13 +576,11 @@ it("shows contact information and uitvoeringsprojecten in General and loads addr
   })
   renderPage("/saneringsprojecten/1?zoek=Dam&status=Nieuw&pagina=3")
 
-  const table = await screen.findByRole("table", {
-    name: "Uitvoeringsprojecten (21)",
-  })
+  await screen.findByText("Anna")
   expect(
     screen.getByRole("tab", { name: "Algemeen" }).getAttribute("aria-selected"),
   ).toBe("true")
-  expect(screen.getAllByRole("tab")).toHaveLength(2)
+  expect(screen.getAllByRole("tab")).toHaveLength(3)
   expect(screen.getByRole("tab", { name: "Adressen" })).toBeTruthy()
   expect(
     within(screen.getByRole("tabpanel", { name: "Algemeen" })).getByText(
@@ -593,13 +589,21 @@ it("shows contact information and uitvoeringsprojecten in General and loads addr
   ).toBeTruthy()
   expect(
     fetchMock.mock.calls.some(([input]) =>
-      String(input).includes("/adressen/"),
+      /\/(adressen|uitvoeringsprojecten)\//.test(String(input)),
     ),
   ).toBe(false)
 
-  expect(within(table).getByRole("row", { name: "101 Bram" })).toBeTruthy()
+  fireEvent.click(screen.getByRole("tab", { name: "Uitvoeringsprojecten" }))
+  const table = await screen.findByRole("table", {
+    name: "Uitvoeringsprojecten (21)",
+  })
   expect(
-    within(table).getByRole("row", { name: "102 Niet opgegeven" }),
+    within(table).getByRole("row", { name: "Uitvoeringsproject 101 Bram" }),
+  ).toBeTruthy()
+  expect(
+    within(table).getByRole("row", {
+      name: "Uitvoeringsproject 102 Niet opgegeven",
+    }),
   ).toBeTruthy()
   expect(
     screen.queryByRole("textbox", { name: "Straatnaam of postcode" }),
@@ -614,13 +618,13 @@ it("shows contact information and uitvoeringsprojecten in General and loads addr
       screen.getByRole("navigation", { name: "Uitvoeringsprojecten" }),
     ).getByRole("link", { name: "Volgende pagina" }),
   )
-  await screen.findByRole("cell", { name: "121" })
+  await screen.findByRole("link", { name: "Uitvoeringsproject 121" })
   expect(fetchMock).toHaveBeenLastCalledWith(
     "https://api.example.test/api/v1/saneringsprojecten/1/uitvoeringsprojecten/?limit=20&offset=20",
     expect.anything(),
   )
   expect(router.state.location.search).toBe(
-    "?zoek=Dam&status=Nieuw&pagina=3&uitvoeringspagina=2",
+    "?zoek=Dam&status=Nieuw&pagina=3&tabblad=uitvoeringsprojecten&uitvoeringspagina=2",
   )
 
   fireEvent.click(screen.getByRole("tab", { name: "Adressen" }))
@@ -641,25 +645,32 @@ it("shows contact information and uitvoeringsprojecten in General and loads addr
   ).toBeNull()
 
   await act(() => router.navigate(-1))
-  await screen.findByRole("cell", { name: "121" })
-  expect(screen.getByText("Anna")).toBeTruthy()
+  await screen.findByRole("link", { name: "Uitvoeringsproject 121" })
+  expect(screen.queryByText("Anna")).toBeNull()
   expect(
-    screen.getByRole("tab", { name: "Algemeen" }).getAttribute("aria-selected"),
+    screen
+      .getByRole("tab", { name: "Uitvoeringsprojecten" })
+      .getAttribute("aria-selected"),
   ).toBe("true")
 })
 
-it("opens General from its URL with uitvoeringsproject pagination and shows an empty state", async () => {
+it("opens the uitvoeringsprojecten tab from its URL with pagination and shows an empty state", async () => {
   fetchMock
     .mockResolvedValueOnce(Response.json(projectDetails))
     .mockResolvedValueOnce(uitvoeringsProjectList([]))
-  renderPage("/saneringsprojecten/1?uitvoeringspagina=2")
+  renderPage(
+    "/saneringsprojecten/1?tabblad=uitvoeringsprojecten&uitvoeringspagina=2",
+  )
 
   expect(
     await screen.findByText(
       "Geen uitvoeringsprojecten gevonden in dit saneringsproject.",
     ),
   ).toBeTruthy()
-  expect(screen.getByRole("tabpanel", { name: "Algemeen" })).toBeTruthy()
+  expect(screen.queryByRole("tabpanel", { name: "Algemeen" })).toBeNull()
+  expect(
+    screen.getByRole("tabpanel", { name: "Uitvoeringsprojecten" }),
+  ).toBeTruthy()
   expect(screen.queryByRole("tabpanel", { name: "Adressen" })).toBeNull()
   expect(screen.queryByRole("table")).toBeNull()
   expect(fetchMock).toHaveBeenCalledTimes(2)
@@ -676,7 +687,7 @@ it("shows an uitvoeringsproject loading error and allows retrying within the tab
     .mockResolvedValueOnce(
       uitvoeringsProjectList([{ id: 101, saneringsproject: 1 }]),
     )
-  renderPage("/saneringsprojecten/1")
+  renderPage("/saneringsprojecten/1?tabblad=uitvoeringsprojecten")
 
   await screen.findByRole("alert")
   expect(

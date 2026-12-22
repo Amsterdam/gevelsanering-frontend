@@ -7,7 +7,8 @@ De pagina `/saneringsprojecten` toont projecten uit
 de filterwaarde en pagina blijven bewaard in de URL (`naam` en `pagina`).
 
 Klik op de projectnaam om `/saneringsprojecten/:id` te openen. Het tabblad
-'Algemeen' toont de contactgegevens en de uitvoeringsprojecten binnen het
+'Algemeen' toont de contactgegevens. Het tabblad 'Uitvoeringsprojecten' toont de
+uitvoeringsprojecten binnen het
 saneringsproject uit `GET /api/v1/saneringsprojecten/{id}/uitvoeringsprojecten/`,
 met projectnummer en contactpersoon. De paginering van deze lijst
 (`uitvoeringspagina`) blijft bewaard in de URL.
@@ -22,6 +23,12 @@ exacte overeenkomst. Na filteren begint de lijst weer op pagina 1.
 
 Het actieve tabblad (`tabblad`) blijft bewaard in de URL. De adresfilters en
 paginanummers blijven behouden bij wisselen van tabblad.
+
+Klik op het projectnummer van een uitvoeringsproject om
+`/saneringsprojecten/:id/uitvoeringsprojecten/:uitvoeringsprojectId` te openen.
+Deze detailpagina toont alle uitvoeringsadressen, verdeeld over pagina's, uit
+`GET /api/v1/uitvoeringsprojecten/{id}/adressen/`. De status per rij is de status
+van het uitvoeringsadres, niet die van het bijbehorende saneringsadres.
 
 Start de frontend met `npm start`. De API-basis-URL komt uit `VITE_API_URL` in
 `.env.development` (`http://localhost:8080/api/v1/`, inclusief afsluitende slash).

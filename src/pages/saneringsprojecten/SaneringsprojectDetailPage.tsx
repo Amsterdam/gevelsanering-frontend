@@ -18,8 +18,11 @@ import NotFoundPage from "@/pages/errors/NotFoundPage"
 
 function ProjectDetails({ id }: { id: number }) {
   const [searchParams, setSearchParams] = useSearchParams()
+  const requestedTab = searchParams.get("tabblad")
   const activeTab =
-    searchParams.get("tabblad") === "adressen" ? "adressen" : "algemeen"
+    requestedTab === "adressen" || requestedTab === "uitvoeringsprojecten"
+      ? requestedTab
+      : "algemeen"
   const { data, isPending, isError, refetch } = useSaneringsproject(id)
   const contact = data?.contactpersoon
   const contactDetails = [
@@ -67,6 +70,9 @@ function ProjectDetails({ id }: { id: number }) {
               <Tabs.List aria-label="Projectinformatie">
                 <Tabs.Button aria-controls="algemeen">Algemeen</Tabs.Button>
                 <Tabs.Button aria-controls="adressen">Adressen</Tabs.Button>
+                <Tabs.Button aria-controls="uitvoeringsprojecten">
+                  Uitvoeringsprojecten
+                </Tabs.Button>
               </Tabs.List>
               <Tabs.Panel id="algemeen">
                 <Column gap="large">
@@ -87,8 +93,10 @@ function ProjectDetails({ id }: { id: number }) {
                       <Paragraph>Geen contactpersoon opgegeven.</Paragraph>
                     )}
                   </Column>
-                  <UitvoeringsProjectList projectId={id} />
                 </Column>
+              </Tabs.Panel>
+              <Tabs.Panel id="uitvoeringsprojecten">
+                <UitvoeringsProjectList projectId={id} />
               </Tabs.Panel>
               <Tabs.Panel id="adressen">
                 <ProjectAddresses projectId={id} />

@@ -3,6 +3,7 @@ import NotFoundPage from "@/pages/errors/NotFoundPage"
 import HomePage from "@/pages/home/HomePage"
 import SaneringsprojectDetailPage from "@/pages/saneringsprojecten/SaneringsprojectDetailPage"
 import SaneringsprojectenPage from "@/pages/saneringsprojecten/SaneringsprojectenPage"
+import UitvoeringsProjectDetailPage from "@/pages/uitvoeringsprojecten/UitvoeringsProjectDetailPage"
 import Root from "./Root"
 import RouteErrorPage from "./RouteErrorPage"
 import { type RouteHandle, setRoutes } from "./routeTitles"
@@ -26,8 +27,15 @@ export const routes: RouteObject[] = [
           { index: true, element: <SaneringsprojectenPage /> },
           {
             path: ":id",
-            element: <SaneringsprojectDetailPage />,
             ...titled("Projectdetails"),
+            children: [
+              { index: true, element: <SaneringsprojectDetailPage /> },
+              {
+                path: "uitvoeringsprojecten/:uitvoeringsprojectId",
+                element: <UitvoeringsProjectDetailPage />,
+                ...titled("Uitvoeringsprojectdetails"),
+              },
+            ],
           },
         ],
       },
