@@ -6,6 +6,15 @@ De pagina `/saneringsprojecten` toont projecten uit
 `GET /api/v1/saneringsprojecten/`. Het naamfilter gebruikt de API-parameter `naam`;
 de filterwaarde en pagina blijven bewaard in de URL (`naam` en `pagina`).
 
+Klik op de projectnaam om `/saneringsprojecten/:id` te openen. Bovenaan staan de
+projectnaam en contactgegevens. Daaronder staan de adressen uit
+`GET /api/v1/saneringsprojecten/{id}/adressen/` met per adres de status uit de API.
+De adressenlijst is gepagineerd; het paginanummer staat in de URL (`pagina`).
+De filters 'Straatnaam of postcode' (`zoek`) en 'Status' (`status`) staan boven de
+lijst en blijven ook bewaard in de URL. Zoeken op straatnaam of postcode vindt
+gedeeltelijke overeenkomsten zonder op hoofdletters te letten; status gebruikt een
+exacte overeenkomst. Na filteren begint de lijst weer op pagina 1.
+
 Start de frontend met `npm start`. De API-basis-URL komt uit `VITE_API_URL` in
 `.env.development` (`http://localhost:8080/api/v1/`, inclusief afsluitende slash).
 De browser benadert de backend rechtstreeks; de backend moet daarom CORS-verzoeken

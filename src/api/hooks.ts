@@ -5,8 +5,27 @@ type ListOperation = operations["saneringsprojecten_list"]
 type ListParameters = NonNullable<ListOperation["parameters"]["query"]>
 type ProjectList =
   ListOperation["responses"][200]["content"]["application/json"]
+type Project =
+  operations["saneringsprojecten_retrieve"]["responses"][200]["content"]["application/json"]
+type ProjectAddressList =
+  operations["saneringsprojecten_adressen_list"]["responses"][200]["content"]["application/json"]
+type ProjectAddressParameters = NonNullable<
+  operations["saneringsprojecten_adressen_list"]["parameters"]["query"]
+>
 
 export const PROJECTS_PAGE_SIZE = 20
+
+async function fetchApi<T>(path: string, signal: AbortSignal): Promise<T> {
+  const response = await fetch(`${import.meta.env.VITE_API_URL}${path}`, {
+    signal,
+    headers: { Accept: "application/json" },
+  })
+  if (!response.ok) {
+    throw new Error(`Gegevens ophalen mislukt (${response.status}).`)
+  }
+
+  return response.json()
+}
 
 export function useSaneringsprojecten(naam: string, pagina: number) {
   const parameters = {
@@ -17,27 +36,50 @@ export function useSaneringsprojecten(naam: string, pagina: number) {
 
   return useQuery({
     queryKey: ["saneringsprojecten", parameters],
-    queryFn: async ({ signal }): Promise<ProjectList> => {
+    queryFn: ({ signal }) => {
       const search = new URLSearchParams({
         limit: String(parameters.limit),
         offset: String(parameters.offset),
       })
       if (parameters.naam) search.set("naam", parameters.naam)
 
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}saneringsprojecten/?${search}`,
-        {
-          signal,
-          headers: { Accept: "application/json" },
-        },
-      )
-      if (!response.ok) {
-        throw new Error(
-          `Saneringsprojecten ophalen mislukt (${response.status}).`,
-        )
-      }
+      return fetchApi<ProjectList>(`saneringsprojecten/?${search}`, signal)
+    },
+  })
+}
 
-      return response.json()
+export function useSaneringsproject(id: number) {
+  return useQuery({
+    queryKey: ["saneringsprojecten", id],
+    queryFn: ({ signal }) =>
+      fetchApi<Project>(`saneringsprojecten/${id}/`, signal),
+  })
+}
+
+export function useSaneringsprojectAdressen(
+  id: number,
+  pagina: number,
+  filters: Pick<ProjectAddressParameters, "zoek" | "status">,
+) {
+  const parameters = {
+    ...filters,
+    limit: PROJECTS_PAGE_SIZE,
+    offset: (pagina - 1) * PROJECTS_PAGE_SIZE,
+  } satisfies ProjectAddressParameters
+
+  return useQuery({
+    queryKey: ["saneringsprojecten", id, "adressen", parameters],
+    queryFn: ({ signal }) => {
+      const search = new URLSearchParams({
+        limit: String(parameters.limit),
+        offset: String(parameters.offset),
+      })
+      if (parameters.zoek) search.set("zoek", parameters.zoek)
+      if (parameters.status) search.set("status", parameters.status)
+      return fetchApi<ProjectAddressList>(
+        `saneringsprojecten/${id}/adressen/?${search}`,
+        signal,
+      )
     },
   })
 }

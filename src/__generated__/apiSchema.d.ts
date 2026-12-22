@@ -437,6 +437,10 @@ export interface operations {
                 limit?: number;
                 /** @description The initial index from which to return the results. */
                 offset?: number;
+                /** @description Filter by an exact status match. */
+                status?: string;
+                /** @description Search street name or postal code using a case-insensitive partial match. */
+                zoek?: string;
             };
             header?: never;
             path: {

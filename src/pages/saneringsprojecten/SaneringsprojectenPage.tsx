@@ -4,6 +4,7 @@ import {
   Button,
   Column,
   Grid,
+  Link,
   Pagination,
   Paragraph,
 } from "@amsterdam/design-system-react"
@@ -18,7 +19,19 @@ import type { components } from "@/__generated__/apiSchema"
 type Project = components["schemas"]["SaneringsProject"]
 
 const columns = [
-  { key: "naam", title: "Naam", render: (project: Project) => project.naam },
+  {
+    key: "naam",
+    title: "Naam",
+    render: (project: Project) => (
+      <Link
+        href={`/saneringsprojecten/${project.id}`}
+        linkComponent={RouterLink}
+        aria-label={`${project.naam} (project ${project.id})`}
+      >
+        {project.naam}
+      </Link>
+    ),
+  },
   {
     key: "contactpersoon",
     title: "Contactpersoon",

@@ -1,6 +1,7 @@
 import { type RouteObject } from "react-router"
 import NotFoundPage from "@/pages/errors/NotFoundPage"
 import HomePage from "@/pages/home/HomePage"
+import SaneringsprojectDetailPage from "@/pages/saneringsprojecten/SaneringsprojectDetailPage"
 import SaneringsprojectenPage from "@/pages/saneringsprojecten/SaneringsprojectenPage"
 import Root from "./Root"
 import RouteErrorPage from "./RouteErrorPage"
@@ -20,8 +21,15 @@ export const routes: RouteObject[] = [
       { index: true, element: <HomePage /> },
       {
         path: "saneringsprojecten",
-        element: <SaneringsprojectenPage />,
         ...titled("Saneringsprojecten"),
+        children: [
+          { index: true, element: <SaneringsprojectenPage /> },
+          {
+            path: ":id",
+            element: <SaneringsprojectDetailPage />,
+            ...titled("Projectdetails"),
+          },
+        ],
       },
       { path: "*", element: <NotFoundPage /> },
     ],
