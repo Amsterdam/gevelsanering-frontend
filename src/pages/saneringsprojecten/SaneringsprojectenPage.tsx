@@ -33,10 +33,9 @@ const columns = [
     ),
   },
   {
-    key: "contactpersoon",
-    title: "Contactpersoon",
-    render: (project: Project) =>
-      project.contactpersoon?.naam || "Niet opgegeven",
+    key: "num_adressen",
+    title: "Aantal adressen",
+    render: (project: Project) => project.num_adressen,
   },
 ]
 

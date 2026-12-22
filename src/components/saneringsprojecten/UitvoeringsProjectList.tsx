@@ -20,23 +20,22 @@ type UitvoeringsProject = components["schemas"]["UitvoeringsProject"]
 
 const columns = [
   {
-    key: "id",
-    title: "Projectnummer",
+    key: "naam",
+    title: "Naam",
     render: (project: UitvoeringsProject) => (
       <Link
         href={`/saneringsprojecten/${project.saneringsproject}/uitvoeringsprojecten/${project.id}`}
         linkComponent={RouterLink}
-        aria-label={`Uitvoeringsproject ${project.id}`}
+        aria-label={`${project.naam} (uitvoeringsproject ${project.id})`}
       >
-        {project.id}
+        {project.naam}
       </Link>
     ),
   },
   {
-    key: "contactpersoon",
-    title: "Contactpersoon",
-    render: (project: UitvoeringsProject) =>
-      project.contactpersoon?.naam || "Niet opgegeven",
+    key: "num_adressen",
+    title: "Aantal adressen",
+    render: (project: UitvoeringsProject) => project.num_adressen,
   },
 ]
 

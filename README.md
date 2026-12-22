@@ -3,14 +3,16 @@
 ## Saneringsprojecten
 
 De pagina `/saneringsprojecten` toont projecten uit
-`GET /api/v1/saneringsprojecten/`. Het naamfilter gebruikt de API-parameter `naam`;
+`GET /api/v1/saneringsprojecten/`, met naam en aantal adressen (`num_adressen`).
+Het naamfilter gebruikt de API-parameter `naam`;
 de filterwaarde en pagina blijven bewaard in de URL (`naam` en `pagina`).
 
 Klik op de projectnaam om `/saneringsprojecten/:id` te openen. Het tabblad
 'Algemeen' toont de contactgegevens. Het tabblad 'Uitvoeringsprojecten' toont de
 uitvoeringsprojecten binnen het
 saneringsproject uit `GET /api/v1/saneringsprojecten/{id}/uitvoeringsprojecten/`,
-met projectnummer en contactpersoon. De paginering van deze lijst
+met naam en aantal adressen (`num_adressen`). Contactpersonen staan niet in de
+projectlijsten. De paginering van deze lijst
 (`uitvoeringspagina`) blijft bewaard in de URL.
 
 Het tabblad 'Adressen' toont de adressen uit
@@ -24,7 +26,7 @@ exacte overeenkomst. Na filteren begint de lijst weer op pagina 1.
 Het actieve tabblad (`tabblad`) blijft bewaard in de URL. De adresfilters en
 paginanummers blijven behouden bij wisselen van tabblad.
 
-Klik op het projectnummer van een uitvoeringsproject om
+Klik op de naam van een uitvoeringsproject om
 `/saneringsprojecten/:id/uitvoeringsprojecten/:uitvoeringsprojectId` te openen.
 Deze detailpagina toont alle uitvoeringsadressen, verdeeld over pagina's, uit
 `GET /api/v1/uitvoeringsprojecten/{id}/adressen/`. De status per rij is de status

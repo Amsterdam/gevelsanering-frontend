@@ -17,6 +17,8 @@ let router: ReturnType<typeof createMemoryRouter>
 
 const uitvoeringsProject = {
   id: 101,
+  naam: "Uitvoering Centrum",
+  num_adressen: 21,
   saneringsproject: 1,
 } satisfies components["schemas"]["UitvoeringsProject"]
 
@@ -85,7 +87,7 @@ it("opens an uitvoeringsproject from its list and paginates its addresses with t
     const url = new URL(String(input))
     switch (url.pathname) {
       case "/api/v1/saneringsprojecten/1/":
-        return Response.json({ id: 1, naam: "Centrum" })
+        return Response.json({ id: 1, naam: "Centrum", num_adressen: 42 })
       case "/api/v1/saneringsprojecten/1/uitvoeringsprojecten/":
         return Response.json({ count: 21, results: [uitvoeringsProject] })
       case "/api/v1/uitvoeringsprojecten/101/":
@@ -112,7 +114,9 @@ it("opens an uitvoeringsproject from its list and paginates its addresses with t
   renderPage(`/saneringsprojecten/1${parentSearch}`)
 
   fireEvent.click(
-    await screen.findByRole("link", { name: "Uitvoeringsproject 101" }),
+    await screen.findByRole("link", {
+      name: "Uitvoering Centrum (uitvoeringsproject 101)",
+    }),
   )
   expect(screen.getByText("Uitvoeringsproject laden...")).toBeTruthy()
   expect(router.state.location.pathname).toBe(
@@ -158,7 +162,9 @@ it("opens an uitvoeringsproject from its list and paginates its addresses with t
   await act(() => router.navigate(-1))
   await screen.findByText("Dam 1, 1012JS Amsterdam")
   await act(() => router.navigate(-1))
-  await screen.findByRole("link", { name: "Uitvoeringsproject 101" })
+  await screen.findByRole("link", {
+    name: "Uitvoering Centrum (uitvoeringsproject 101)",
+  })
   expect(router.state.location.search).toBe(parentSearch)
   expect(
     screen

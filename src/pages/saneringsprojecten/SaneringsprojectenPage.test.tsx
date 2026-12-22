@@ -24,6 +24,7 @@ const projectList = (
 const projectDetails = {
   id: 1,
   naam: "Centrum",
+  num_adressen: 42,
   contactpersoon: {
     id: 10,
     naam: "Anna",
@@ -93,7 +94,7 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-it("loads projects from the API and shows their names and contact persons", async () => {
+it("shows project names and address counts, including zero, without contact persons", async () => {
   let resolveResponse!: (response: Response) => void
   fetchMock.mockReturnValueOnce(
     new Promise((resolve) => {
@@ -112,34 +113,25 @@ it("loads projects from the API and shows their names and contact persons", asyn
   )
 
   resolveResponse(
-    projectList([
-      {
-        id: 1,
-        naam: "Centrum",
-        contactpersoon: {
-          id: 10,
-          naam: "Anna",
-          email: "anna@example.nl",
-          telefoon: "0201234567",
-          rol: "Projectleider",
-        },
-      },
-      { id: 2, naam: "Noord" },
-    ]),
+    projectList([projectDetails, { id: 2, naam: "Noord", num_adressen: 0 }]),
   )
 
   const table = await screen.findByRole("table", {
     name: "Saneringsprojecten (2)",
   })
-  expect(within(table).getByText("Centrum")).toBeTruthy()
-  expect(within(table).getByText("Anna")).toBeTruthy()
-  expect(within(table).getByText("Noord")).toBeTruthy()
-  expect(within(table).getByText("Niet opgegeven")).toBeTruthy()
+  expect(
+    within(table).getByRole("row", { name: "Centrum (project 1) 42" }),
+  ).toBeTruthy()
+  expect(
+    within(table).getByRole("row", { name: "Noord (project 2) 0" }),
+  ).toBeTruthy()
+  expect(within(table).queryByText("Anna")).toBeNull()
+  expect(within(table).queryByText("Niet opgegeven")).toBeNull()
   expect(
     within(table)
       .getAllByRole("columnheader")
       .map((cell) => cell.textContent),
-  ).toEqual(["Naam", "Contactpersoon"])
+  ).toEqual(["Naam", "Aantal adressen"])
   expect(
     within(table).getByRole("link", { name: "Centrum (project 1)" })
       .textContent,
@@ -152,7 +144,10 @@ it("preserves the name in pagination, resets the page when filtering and restore
     const url = new URL(String(input), "http://localhost")
     const naam = url.searchParams.get("naam") ?? "Alle projecten"
     const offset = Number(url.searchParams.get("offset"))
-    return projectList([{ id: offset + 1, naam: `${naam} ${offset}` }], 45)
+    return projectList(
+      [{ id: offset + 1, naam: `${naam} ${offset}`, num_adressen: 5 }],
+      45,
+    )
   })
   renderPage("/saneringsprojecten?naam=Oost&pagina=2")
 
@@ -221,7 +216,7 @@ it.each(["http", "network"])(
     } else {
       fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"))
     }
-    fetchMock.mockResolvedValue(projectList([{ id: 1, naam: "Centrum" }]))
+    fetchMock.mockResolvedValue(projectList([projectDetails]))
     renderPage()
 
     await screen.findByRole("alert")
@@ -239,7 +234,10 @@ it("opens project details with contact information and paginated address statuse
     const url = new URL(String(input))
     switch (url.pathname) {
       case "/api/v1/saneringsprojecten/":
-        return projectList([projectDetails, { id: 2, naam: "Centrum" }])
+        return projectList([
+          projectDetails,
+          { id: 2, naam: "Centrum", num_adressen: 0 },
+        ])
       case "/api/v1/saneringsprojecten/1/":
         return Response.json(projectDetails)
       case "/api/v1/saneringsprojecten/1/uitvoeringsprojecten/":
@@ -317,7 +315,9 @@ it("opens project details with contact information and paginated address statuse
 
 it("supports a direct detail URL without a contact person or addresses", async () => {
   fetchMock
-    .mockResolvedValueOnce(Response.json({ id: 9, naam: "Noord" }))
+    .mockResolvedValueOnce(
+      Response.json({ id: 9, naam: "Noord", num_adressen: 0 }),
+    )
     .mockResolvedValueOnce(addressList([]))
   renderPage("/saneringsprojecten/9")
 
@@ -559,17 +559,34 @@ it("shows contact information in General and loads each list only on its own tab
               [
                 {
                   id: 101,
+                  naam: "Uitvoering Centrum",
+                  num_adressen: 12,
                   saneringsproject: 1,
                   contactpersoon: {
                     ...projectDetails.contactpersoon,
                     naam: "Bram",
                   },
                 },
-                { id: 102, saneringsproject: 1 },
+                {
+                  id: 102,
+                  naam: "Uitvoering Noord",
+                  num_adressen: 0,
+                  saneringsproject: 1,
+                },
               ],
               21,
             )
-          : uitvoeringsProjectList([{ id: 121, saneringsproject: 1 }], 21)
+          : uitvoeringsProjectList(
+              [
+                {
+                  id: 121,
+                  naam: "Uitvoering West",
+                  num_adressen: 4,
+                  saneringsproject: 1,
+                },
+              ],
+              21,
+            )
       default:
         throw new Error(`Unexpected request: ${url}`)
     }
@@ -598,13 +615,27 @@ it("shows contact information in General and loads each list only on its own tab
     name: "Uitvoeringsprojecten (21)",
   })
   expect(
-    within(table).getByRole("row", { name: "Uitvoeringsproject 101 Bram" }),
+    within(table).getByRole("row", {
+      name: "Uitvoering Centrum (uitvoeringsproject 101) 12",
+    }),
   ).toBeTruthy()
   expect(
     within(table).getByRole("row", {
-      name: "Uitvoeringsproject 102 Niet opgegeven",
+      name: "Uitvoering Noord (uitvoeringsproject 102) 0",
     }),
   ).toBeTruthy()
+  expect(
+    within(table)
+      .getAllByRole("columnheader")
+      .map((cell) => cell.textContent),
+  ).toEqual(["Naam", "Aantal adressen"])
+  expect(within(table).queryByText("Bram")).toBeNull()
+  expect(within(table).queryByText("Niet opgegeven")).toBeNull()
+  expect(
+    within(table).getByRole("link", {
+      name: "Uitvoering Centrum (uitvoeringsproject 101)",
+    }).textContent,
+  ).toBe("Uitvoering Centrum")
   expect(
     screen.queryByRole("textbox", { name: "Straatnaam of postcode" }),
   ).toBeNull()
@@ -618,7 +649,9 @@ it("shows contact information in General and loads each list only on its own tab
       screen.getByRole("navigation", { name: "Uitvoeringsprojecten" }),
     ).getByRole("link", { name: "Volgende pagina" }),
   )
-  await screen.findByRole("link", { name: "Uitvoeringsproject 121" })
+  await screen.findByRole("link", {
+    name: "Uitvoering West (uitvoeringsproject 121)",
+  })
   expect(fetchMock).toHaveBeenLastCalledWith(
     "https://api.example.test/api/v1/saneringsprojecten/1/uitvoeringsprojecten/?limit=20&offset=20",
     expect.anything(),
@@ -645,7 +678,9 @@ it("shows contact information in General and loads each list only on its own tab
   ).toBeNull()
 
   await act(() => router.navigate(-1))
-  await screen.findByRole("link", { name: "Uitvoeringsproject 121" })
+  await screen.findByRole("link", {
+    name: "Uitvoering West (uitvoeringsproject 121)",
+  })
   expect(screen.queryByText("Anna")).toBeNull()
   expect(
     screen
@@ -685,7 +720,14 @@ it("shows an uitvoeringsproject loading error and allows retrying within the tab
     .mockResolvedValueOnce(Response.json(projectDetails))
     .mockResolvedValueOnce(new Response(null, { status: 500 }))
     .mockResolvedValueOnce(
-      uitvoeringsProjectList([{ id: 101, saneringsproject: 1 }]),
+      uitvoeringsProjectList([
+        {
+          id: 101,
+          naam: "Uitvoering Centrum",
+          num_adressen: 12,
+          saneringsproject: 1,
+        },
+      ]),
     )
   renderPage("/saneringsprojecten/1?tabblad=uitvoeringsprojecten")
 

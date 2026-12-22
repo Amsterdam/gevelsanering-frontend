@@ -285,6 +285,7 @@ export interface components {
         SaneringsProject: {
             readonly id: number;
             naam: string;
+            readonly num_adressen: number;
             contactpersoon?: components["schemas"]["ContactPersoon"];
             contactpersoon_id?: number;
         };
@@ -296,6 +297,8 @@ export interface components {
         };
         UitvoeringsProject: {
             readonly id: number;
+            naam: string;
+            readonly num_adressen: number;
             readonly saneringsproject: number;
             contactpersoon?: components["schemas"]["ContactPersoon"];
             contactpersoon_id?: number;
@@ -498,7 +501,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["UitvoeringsProject"];
                 "application/x-www-form-urlencoded": components["schemas"]["UitvoeringsProject"];
