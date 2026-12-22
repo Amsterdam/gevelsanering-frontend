@@ -127,7 +127,10 @@ it("opens an uitvoeringsproject from its list and paginates its addresses with t
     name: "Uitvoeringsadressen (21)",
   })
   expect(
-    screen.getByRole("heading", { name: "Uitvoeringsproject 101", level: 1 }),
+    screen.getByRole("heading", {
+      name: "Uitvoeringsproject Uitvoering Centrum",
+      level: 1,
+    }),
   ).toBeTruthy()
   expect(
     within(table).getByRole("row", {
@@ -227,7 +230,10 @@ it("shows an address loading error without hiding the project and allows retryin
   await screen.findByRole("alert")
   expect(screen.getAllByRole("alert")).toHaveLength(1)
   expect(
-    screen.getByRole("heading", { name: "Uitvoeringsproject 101", level: 1 }),
+    screen.getByRole("heading", {
+      name: "Uitvoeringsproject Uitvoering Centrum",
+      level: 1,
+    }),
   ).toBeTruthy()
   fireEvent.click(screen.getByRole("button", { name: "Opnieuw proberen" }))
 

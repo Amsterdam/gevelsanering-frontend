@@ -27,7 +27,9 @@ function UitvoeringsProjectDetails({
 
   return (
     <DefaultLayout>
-      <PageHeading title={`Uitvoeringsproject ${id}`} />
+      <PageHeading
+        title={data ? `Uitvoeringsproject ${data.naam}` : "Uitvoeringsproject"}
+      />
       <Grid.Cell span="all">
         {isPending && (
           <Paragraph role="status">Uitvoeringsproject laden...</Paragraph>
