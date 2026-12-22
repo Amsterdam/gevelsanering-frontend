@@ -6,6 +6,7 @@
   "scripts": {
     "start": "vite",
     "build": "vite build",
+    "generate:api-schema:local": "npx --yes openapi-typescript http://localhost:8080/api/v1/schema/ -o ./src/__generated__/apiSchema.d.ts",
     "lint": "eslint --max-warnings 0 --cache .",
     "lint:fix": "eslint --fix .",
     "format": "prettier --write .",
