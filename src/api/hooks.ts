@@ -12,6 +12,8 @@ type ProjectAddressList =
 type ProjectAddressParameters = NonNullable<
   operations["saneringsprojecten_adressen_list"]["parameters"]["query"]
 >
+type UitvoeringsProjectList =
+  operations["saneringsprojecten_uitvoeringsprojecten_list"]["responses"][200]["content"]["application/json"]
 
 export const PROJECTS_PAGE_SIZE = 20
 
@@ -78,6 +80,32 @@ export function useSaneringsprojectAdressen(
       if (parameters.status) search.set("status", parameters.status)
       return fetchApi<ProjectAddressList>(
         `saneringsprojecten/${id}/adressen/?${search}`,
+        signal,
+      )
+    },
+  })
+}
+
+export function useSaneringsprojectUitvoeringsprojecten(
+  id: number,
+  pagina: number,
+) {
+  const parameters = {
+    limit: PROJECTS_PAGE_SIZE,
+    offset: (pagina - 1) * PROJECTS_PAGE_SIZE,
+  } satisfies NonNullable<
+    operations["saneringsprojecten_uitvoeringsprojecten_list"]["parameters"]["query"]
+  >
+
+  return useQuery({
+    queryKey: ["saneringsprojecten", id, "uitvoeringsprojecten", parameters],
+    queryFn: ({ signal }) => {
+      const search = new URLSearchParams({
+        limit: String(parameters.limit),
+        offset: String(parameters.offset),
+      })
+      return fetchApi<UitvoeringsProjectList>(
+        `saneringsprojecten/${id}/uitvoeringsprojecten/?${search}`,
         signal,
       )
     },

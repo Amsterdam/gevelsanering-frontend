@@ -38,6 +38,11 @@ const addressList = (
   count = results.length,
 ) => Response.json({ count, results, next: null, previous: null })
 
+const uitvoeringsProjectList = (
+  results: components["schemas"]["UitvoeringsProject"][],
+  count = results.length,
+) => Response.json({ count, results, next: null, previous: null })
+
 const projectAddress = (
   id: number,
   fullAddress: string,
@@ -237,6 +242,8 @@ it("opens project details with contact information and paginated address statuse
         return projectList([projectDetails, { id: 2, naam: "Centrum" }])
       case "/api/v1/saneringsprojecten/1/":
         return Response.json(projectDetails)
+      case "/api/v1/saneringsprojecten/1/uitvoeringsprojecten/":
+        return uitvoeringsProjectList([])
       case "/api/v1/saneringsprojecten/1/adressen/":
         return url.searchParams.get("offset") === "0"
           ? addressList(
@@ -271,6 +278,7 @@ it("opens project details with contact information and paginated address statuse
   expect(screen.getByText("anna@example.nl")).toBeTruthy()
   expect(screen.getByText("0201234567")).toBeTruthy()
 
+  fireEvent.click(screen.getByRole("tab", { name: "Adressen" }))
   const table = await screen.findByRole("table", { name: "Adressen (21)" })
   expect(
     within(table).getByRole("row", {
@@ -289,10 +297,10 @@ it("opens project details with contact information and paginated address statuse
 
   expect(await screen.findByText("Dam 21, 1012JS Amsterdam")).toBeTruthy()
   expect(screen.getByText("Afgerond")).toBeTruthy()
-  expect(screen.getByText("Anna")).toBeTruthy()
+  expect(screen.queryByText("Anna")).toBeNull()
   expect(screen.queryByText("Dam 1, 1012JS Amsterdam")).toBeNull()
   expect(router.state.location.pathname).toBe("/saneringsprojecten/1")
-  expect(router.state.location.search).toBe("?pagina=2")
+  expect(router.state.location.search).toBe("?tabblad=adressen&pagina=2")
   expect(fetchMock).toHaveBeenLastCalledWith(
     "https://api.example.test/api/v1/saneringsprojecten/1/adressen/?limit=20&offset=20",
     expect.objectContaining({ signal: expect.any(AbortSignal) }),
@@ -301,6 +309,8 @@ it("opens project details with contact information and paginated address statuse
   await act(() => router.navigate(-1))
   await screen.findByText("Dam 1, 1012JS Amsterdam")
   await act(() => router.navigate(-1))
+  await screen.findByText("Anna")
+  await act(() => router.navigate(-1))
   await screen.findByRole("table", { name: "Saneringsprojecten (2)" })
   expect(router.state.location.search).toBe("?naam=Centrum")
 })
@@ -308,10 +318,15 @@ it("opens project details with contact information and paginated address statuse
 it("supports a direct detail URL without a contact person or addresses", async () => {
   fetchMock
     .mockResolvedValueOnce(Response.json({ id: 9, naam: "Noord" }))
+    .mockResolvedValueOnce(uitvoeringsProjectList([]))
     .mockResolvedValueOnce(addressList([]))
   renderPage("/saneringsprojecten/9")
 
   expect(await screen.findByText("Geen contactpersoon opgegeven.")).toBeTruthy()
+  await screen.findByText(
+    "Geen uitvoeringsprojecten gevonden in dit saneringsproject.",
+  )
+  fireEvent.click(screen.getByRole("tab", { name: "Adressen" }))
   expect(
     await screen.findByText("Geen adressen gevonden in dit project."),
   ).toBeTruthy()
@@ -323,23 +338,25 @@ it("supports a direct detail URL without a contact person or addresses", async (
     expect.anything(),
   )
   expect(fetchMock).toHaveBeenNthCalledWith(
-    2,
+    3,
     "https://api.example.test/api/v1/saneringsprojecten/9/adressen/?limit=20&offset=0",
     expect.anything(),
   )
 })
 
-it("keeps contact information visible when loading addresses fails and allows retrying", async () => {
+it("keeps the project heading visible when loading addresses fails and allows retrying", async () => {
   fetchMock
     .mockResolvedValueOnce(Response.json(projectDetails))
     .mockRejectedValueOnce(new TypeError("Failed to fetch"))
     .mockResolvedValueOnce(
       addressList([projectAddress(1, "Dam 1, 1012JS Amsterdam", "Nieuw")]),
     )
-  renderPage("/saneringsprojecten/1")
+  renderPage("/saneringsprojecten/1?tabblad=adressen")
 
   await screen.findByRole("alert")
-  expect(screen.getByText("Anna")).toBeTruthy()
+  expect(
+    screen.getByRole("heading", { name: "Centrum", level: 1 }),
+  ).toBeTruthy()
   expect(
     screen.getByRole("heading", { name: "Adressen ophalen mislukt" }),
   ).toBeTruthy()
@@ -353,11 +370,11 @@ it("keeps contact information visible when loading addresses fails and allows re
   expect(screen.queryByRole("alert")).toBeNull()
 })
 
-it("reports project loading errors and only requests addresses after a successful retry", async () => {
+it("reports project loading errors and only requests uitvoeringsprojecten after a successful retry", async () => {
   fetchMock
     .mockResolvedValueOnce(new Response(null, { status: 500 }))
     .mockResolvedValueOnce(Response.json(projectDetails))
-    .mockResolvedValueOnce(addressList([]))
+    .mockResolvedValueOnce(uitvoeringsProjectList([]))
   renderPage("/saneringsprojecten/1")
 
   await screen.findByRole("alert")
@@ -368,7 +385,9 @@ it("reports project loading errors and only requests addresses after a successfu
   fireEvent.click(screen.getByRole("button", { name: "Opnieuw proberen" }))
 
   expect(await screen.findByText("Anna")).toBeTruthy()
-  await screen.findByText("Geen adressen gevonden in dit project.")
+  await screen.findByText(
+    "Geen uitvoeringsprojecten gevonden in dit saneringsproject.",
+  )
   expect(screen.queryByRole("alert")).toBeNull()
 })
 
@@ -398,7 +417,7 @@ it("loads address filters from the URL and preserves them when changing pages", 
     throw new Error(`Unexpected request: ${url}`)
   })
   renderPage(
-    "/saneringsprojecten/1?zoek=1012+JS&status=In+behandeling&pagina=2",
+    "/saneringsprojecten/1?tabblad=adressen&zoek=1012+JS&status=In+behandeling&pagina=2",
   )
 
   await screen.findByText("Adres 20")
@@ -422,7 +441,7 @@ it("loads address filters from the URL and preserves them when changing pages", 
 
   await screen.findByText("Adres 40")
   expect(router.state.location.search).toBe(
-    "?zoek=1012+JS&status=In+behandeling&pagina=3",
+    "?tabblad=adressen&zoek=1012+JS&status=In+behandeling&pagina=3",
   )
   expect(fetchMock).toHaveBeenLastCalledWith(
     "https://api.example.test/api/v1/saneringsprojecten/1/adressen/?limit=20&offset=40&zoek=1012+JS&status=In+behandeling",
@@ -447,7 +466,7 @@ it("submits and clears address filters, resets pagination and restores fields on
     }
     throw new Error(`Unexpected request: ${url}`)
   })
-  renderPage("/saneringsprojecten/1?pagina=3")
+  renderPage("/saneringsprojecten/1?tabblad=adressen&pagina=3")
   await screen.findByText("Alles / Alle statussen / 40")
 
   fireEvent.change(
@@ -461,13 +480,15 @@ it("submits and clears address filters, resets pagination and restores fields on
 
   await screen.findByText("Bos & Lommer / In behandeling / 0")
   expect(router.state.location.search).toBe(
-    "?zoek=Bos+%26+Lommer&status=In+behandeling",
+    "?tabblad=adressen&zoek=Bos+%26+Lommer&status=In+behandeling",
   )
   expect(fetchMock).toHaveBeenLastCalledWith(
     "https://api.example.test/api/v1/saneringsprojecten/1/adressen/?limit=20&offset=0&zoek=Bos+%26+Lommer&status=In+behandeling",
     expect.anything(),
   )
-  expect(screen.getByText("Anna")).toBeTruthy()
+  expect(
+    screen.getByRole("heading", { name: "Centrum", level: 1 }),
+  ).toBeTruthy()
 
   fireEvent.change(
     screen.getByRole("textbox", { name: "Straatnaam of postcode" }),
@@ -475,7 +496,9 @@ it("submits and clears address filters, resets pagination and restores fields on
   )
   fireEvent.click(screen.getByRole("button", { name: "Filteren" }))
   await screen.findByText("Alles / In behandeling / 0")
-  expect(router.state.location.search).toBe("?status=In+behandeling")
+  expect(router.state.location.search).toBe(
+    "?tabblad=adressen&status=In+behandeling",
+  )
   expect(fetchMock).toHaveBeenLastCalledWith(
     "https://api.example.test/api/v1/saneringsprojecten/1/adressen/?limit=20&offset=0&status=In+behandeling",
     expect.anything(),
@@ -486,7 +509,7 @@ it("submits and clears address filters, resets pagination and restores fields on
   })
   fireEvent.click(screen.getByRole("button", { name: "Filteren" }))
   await screen.findByText("Alles / Alle statussen / 0")
-  expect(router.state.location.search).toBe("")
+  expect(router.state.location.search).toBe("?tabblad=adressen")
   expect(fetchMock).toHaveBeenLastCalledWith(
     "https://api.example.test/api/v1/saneringsprojecten/1/adressen/?limit=20&offset=0",
     expect.anything(),
@@ -509,7 +532,7 @@ it("keeps the address filters available when no addresses match", async () => {
   fetchMock
     .mockResolvedValueOnce(Response.json(projectDetails))
     .mockResolvedValueOnce(addressList([]))
-  renderPage("/saneringsprojecten/1?zoek=Onbekend")
+  renderPage("/saneringsprojecten/1?tabblad=adressen&zoek=Onbekend")
 
   expect(
     await screen.findByText("Geen adressen gevonden met deze filters."),
@@ -522,4 +545,153 @@ it("keeps the address filters available when no addresses match", async () => {
     "",
   )
   expect(screen.queryByRole("table")).toBeNull()
+})
+
+it("shows contact information and uitvoeringsprojecten in General and loads addresses only on their tab", async () => {
+  fetchMock.mockImplementation(async (input) => {
+    const url = new URL(String(input))
+    switch (url.pathname) {
+      case "/api/v1/saneringsprojecten/1/":
+        return Response.json(projectDetails)
+      case "/api/v1/saneringsprojecten/1/adressen/":
+        return addressList([])
+      case "/api/v1/saneringsprojecten/1/uitvoeringsprojecten/":
+        return url.searchParams.get("offset") === "0"
+          ? uitvoeringsProjectList(
+              [
+                {
+                  id: 101,
+                  saneringsproject: 1,
+                  contactpersoon: {
+                    ...projectDetails.contactpersoon,
+                    naam: "Bram",
+                  },
+                },
+                { id: 102, saneringsproject: 1 },
+              ],
+              21,
+            )
+          : uitvoeringsProjectList([{ id: 121, saneringsproject: 1 }], 21)
+      default:
+        throw new Error(`Unexpected request: ${url}`)
+    }
+  })
+  renderPage("/saneringsprojecten/1?zoek=Dam&status=Nieuw&pagina=3")
+
+  const table = await screen.findByRole("table", {
+    name: "Uitvoeringsprojecten (21)",
+  })
+  expect(
+    screen.getByRole("tab", { name: "Algemeen" }).getAttribute("aria-selected"),
+  ).toBe("true")
+  expect(screen.getAllByRole("tab")).toHaveLength(2)
+  expect(screen.getByRole("tab", { name: "Adressen" })).toBeTruthy()
+  expect(
+    within(screen.getByRole("tabpanel", { name: "Algemeen" })).getByText(
+      "Anna",
+    ),
+  ).toBeTruthy()
+  expect(
+    fetchMock.mock.calls.some(([input]) =>
+      String(input).includes("/adressen/"),
+    ),
+  ).toBe(false)
+
+  expect(within(table).getByRole("row", { name: "101 Bram" })).toBeTruthy()
+  expect(
+    within(table).getByRole("row", { name: "102 Niet opgegeven" }),
+  ).toBeTruthy()
+  expect(
+    screen.queryByRole("textbox", { name: "Straatnaam of postcode" }),
+  ).toBeNull()
+  expect(fetchMock).toHaveBeenLastCalledWith(
+    "https://api.example.test/api/v1/saneringsprojecten/1/uitvoeringsprojecten/?limit=20&offset=0",
+    expect.anything(),
+  )
+
+  fireEvent.click(
+    within(
+      screen.getByRole("navigation", { name: "Uitvoeringsprojecten" }),
+    ).getByRole("link", { name: "Volgende pagina" }),
+  )
+  await screen.findByRole("cell", { name: "121" })
+  expect(fetchMock).toHaveBeenLastCalledWith(
+    "https://api.example.test/api/v1/saneringsprojecten/1/uitvoeringsprojecten/?limit=20&offset=20",
+    expect.anything(),
+  )
+  expect(router.state.location.search).toBe(
+    "?zoek=Dam&status=Nieuw&pagina=3&uitvoeringspagina=2",
+  )
+
+  fireEvent.click(screen.getByRole("tab", { name: "Adressen" }))
+  await screen.findByText("Geen adressen gevonden met deze filters.")
+  expect(screen.queryByText("Anna")).toBeNull()
+  expect(
+    screen.getByRole("textbox", { name: "Straatnaam of postcode" }),
+  ).toHaveProperty("value", "Dam")
+  expect(screen.getByRole("textbox", { name: "Status" })).toHaveProperty(
+    "value",
+    "Nieuw",
+  )
+  expect(new URLSearchParams(router.state.location.search).get("pagina")).toBe(
+    "3",
+  )
+  expect(
+    screen.queryByRole("table", { name: "Uitvoeringsprojecten (21)" }),
+  ).toBeNull()
+
+  await act(() => router.navigate(-1))
+  await screen.findByRole("cell", { name: "121" })
+  expect(screen.getByText("Anna")).toBeTruthy()
+  expect(
+    screen.getByRole("tab", { name: "Algemeen" }).getAttribute("aria-selected"),
+  ).toBe("true")
+})
+
+it("opens General from its URL with uitvoeringsproject pagination and shows an empty state", async () => {
+  fetchMock
+    .mockResolvedValueOnce(Response.json(projectDetails))
+    .mockResolvedValueOnce(uitvoeringsProjectList([]))
+  renderPage("/saneringsprojecten/1?uitvoeringspagina=2")
+
+  expect(
+    await screen.findByText(
+      "Geen uitvoeringsprojecten gevonden in dit saneringsproject.",
+    ),
+  ).toBeTruthy()
+  expect(screen.getByRole("tabpanel", { name: "Algemeen" })).toBeTruthy()
+  expect(screen.queryByRole("tabpanel", { name: "Adressen" })).toBeNull()
+  expect(screen.queryByRole("table")).toBeNull()
+  expect(fetchMock).toHaveBeenCalledTimes(2)
+  expect(fetchMock).toHaveBeenLastCalledWith(
+    "https://api.example.test/api/v1/saneringsprojecten/1/uitvoeringsprojecten/?limit=20&offset=20",
+    expect.anything(),
+  )
+})
+
+it("shows an uitvoeringsproject loading error and allows retrying within the tab", async () => {
+  fetchMock
+    .mockResolvedValueOnce(Response.json(projectDetails))
+    .mockResolvedValueOnce(new Response(null, { status: 500 }))
+    .mockResolvedValueOnce(
+      uitvoeringsProjectList([{ id: 101, saneringsproject: 1 }]),
+    )
+  renderPage("/saneringsprojecten/1")
+
+  await screen.findByRole("alert")
+  expect(
+    screen.getByRole("heading", {
+      name: "Uitvoeringsprojecten ophalen mislukt",
+    }),
+  ).toBeTruthy()
+  expect(screen.getAllByRole("alert")).toHaveLength(1)
+  expect(
+    screen.getByRole("heading", { name: "Centrum", level: 1 }),
+  ).toBeTruthy()
+  fireEvent.click(screen.getByRole("button", { name: "Opnieuw proberen" }))
+
+  expect(
+    await screen.findByRole("table", { name: "Uitvoeringsprojecten (1)" }),
+  ).toBeTruthy()
+  expect(screen.queryByRole("alert")).toBeNull()
 })

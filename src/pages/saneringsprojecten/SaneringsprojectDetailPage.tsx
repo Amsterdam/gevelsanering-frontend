@@ -1,4 +1,4 @@
-import { useParams } from "react-router"
+import { useParams, useSearchParams } from "react-router"
 import {
   Alert,
   Button,
@@ -7,14 +7,19 @@ import {
   Grid,
   Heading,
   Paragraph,
+  Tabs,
 } from "@amsterdam/design-system-react"
 import { useSaneringsproject } from "@/api/hooks"
 import { DefaultLayout } from "@/components/DefaultLayout/DefaultLayout"
 import { PageHeading } from "@/components/PageHeading/PageHeading"
 import { ProjectAddresses } from "@/components/saneringsprojecten/ProjectAddresses"
+import { UitvoeringsProjectList } from "@/components/saneringsprojecten/UitvoeringsProjectList"
 import NotFoundPage from "@/pages/errors/NotFoundPage"
 
 function ProjectDetails({ id }: { id: number }) {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTab =
+    searchParams.get("tabblad") === "adressen" ? "adressen" : "algemeen"
   const { data, isPending, isError, refetch } = useSaneringsproject(id)
   const contact = data?.contactpersoon
   const contactDetails = [
@@ -23,6 +28,13 @@ function ProjectDetails({ id }: { id: number }) {
     { label: "E-mailadres", value: contact?.email },
     { label: "Telefoonnummer", value: contact?.telefoon },
   ]
+
+  const onTabChange = (tab: string) => {
+    const next = new URLSearchParams(searchParams)
+    if (tab === "algemeen") next.delete("tabblad")
+    else next.set("tabblad", tab)
+    setSearchParams(next)
+  }
 
   return (
     <DefaultLayout>
@@ -50,30 +62,39 @@ function ProjectDetails({ id }: { id: number }) {
         </Grid.Cell>
       ) : (
         data && (
-          <>
-            <Grid.Cell span="all">
-              <Column>
-                <Heading level={2}>Contactpersoon</Heading>
-                {contact ? (
-                  <DescriptionList>
-                    {contactDetails.map(({ label, value }) => (
-                      <DescriptionList.Item key={label}>
-                        <DescriptionList.Term>{label}</DescriptionList.Term>
-                        <DescriptionList.Description>
-                          {value || "Niet opgegeven"}
-                        </DescriptionList.Description>
-                      </DescriptionList.Item>
-                    ))}
-                  </DescriptionList>
-                ) : (
-                  <Paragraph>Geen contactpersoon opgegeven.</Paragraph>
-                )}
-              </Column>
-            </Grid.Cell>
-            <Grid.Cell span="all">
-              <ProjectAddresses projectId={id} />
-            </Grid.Cell>
-          </>
+          <Grid.Cell span="all">
+            <Tabs activeTab={activeTab} onTabChange={onTabChange}>
+              <Tabs.List aria-label="Projectinformatie">
+                <Tabs.Button aria-controls="algemeen">Algemeen</Tabs.Button>
+                <Tabs.Button aria-controls="adressen">Adressen</Tabs.Button>
+              </Tabs.List>
+              <Tabs.Panel id="algemeen">
+                <Column gap="large">
+                  <Column>
+                    <Heading level={2}>Contactpersoon</Heading>
+                    {contact ? (
+                      <DescriptionList>
+                        {contactDetails.map(({ label, value }) => (
+                          <DescriptionList.Item key={label}>
+                            <DescriptionList.Term>{label}</DescriptionList.Term>
+                            <DescriptionList.Description>
+                              {value || "Niet opgegeven"}
+                            </DescriptionList.Description>
+                          </DescriptionList.Item>
+                        ))}
+                      </DescriptionList>
+                    ) : (
+                      <Paragraph>Geen contactpersoon opgegeven.</Paragraph>
+                    )}
+                  </Column>
+                  <UitvoeringsProjectList projectId={id} />
+                </Column>
+              </Tabs.Panel>
+              <Tabs.Panel id="adressen">
+                <ProjectAddresses projectId={id} />
+              </Tabs.Panel>
+            </Tabs>
+          </Grid.Cell>
         )
       )}
     </DefaultLayout>
