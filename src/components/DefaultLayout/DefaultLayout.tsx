@@ -8,7 +8,10 @@ import {
   SkipLink,
 } from "@amsterdam/design-system-react"
 // ADS asks for the filled variant in a menu, where one exists.
-import { HouseFillIcon } from "@amsterdam/design-system-react-icons"
+import {
+  FolderFillIcon,
+  HouseFillIcon,
+} from "@amsterdam/design-system-react-icons"
 import { APP_TITLE } from "@/config/app"
 import { RouterLink } from "./RouterLink"
 
@@ -21,6 +24,11 @@ type MenuItem = {
 // The menu is narrow: keep the labels short.
 const menuItems: MenuItem[] = [
   { href: "/", icon: HouseFillIcon, label: "Home" },
+  {
+    href: "/saneringsprojecten",
+    icon: FolderFillIcon,
+    label: "Sanerings-projecten",
+  },
 ]
 
 type Props = {

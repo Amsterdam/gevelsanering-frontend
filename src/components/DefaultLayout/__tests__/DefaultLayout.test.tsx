@@ -18,6 +18,6 @@ describe("DefaultLayout (via the 404 page)", () => {
     const labels = sideMenu()
       .getAllByRole("link")
       .map((link) => link.textContent)
-    expect(labels).toEqual(["Home"])
+    expect(labels).toEqual(["Home", "Sanerings-projecten"])
   })
 })
