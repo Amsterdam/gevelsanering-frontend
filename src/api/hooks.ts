@@ -72,10 +72,10 @@ export function useSaneringsprojectAdressen(
   id: number,
   page: number,
   pageSize: number,
-  filters: Pick<ProjectAddressParameters, "zoek" | "status">,
+  searchTerm: string,
 ) {
   const parameters = {
-    ...filters,
+    zoek: searchTerm,
     limit: pageSize,
     offset: (page - 1) * pageSize,
   } satisfies ProjectAddressParameters
@@ -88,7 +88,6 @@ export function useSaneringsprojectAdressen(
         offset: String(parameters.offset),
       })
       if (parameters.zoek) search.set("zoek", parameters.zoek)
-      if (parameters.status) search.set("status", parameters.status)
       return fetchApi<ProjectAddressList>(
         `saneringsprojecten/${id}/adressen/?${search}`,
         signal,

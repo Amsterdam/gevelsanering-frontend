@@ -11,7 +11,7 @@ pauze. De zoekterm, de pagina en het aantal items per pagina blijven bewaard in 
 URL (`zoekterm`, `pagina` en `perPagina`).
 
 Klik op 'Projectdetails' om `/saneringsprojecten/:id` te openen. Het tabblad
-'Algemeen' toont de contactgegevens. Het tabblad 'Uitvoeringsprojecten' toont de
+'Contactpersoon' toont de contactgegevens. Het tabblad 'Uitvoeringsprojecten' toont de
 uitvoeringsprojecten binnen het
 saneringsproject uit `GET /api/v1/saneringsprojecten/{id}/uitvoeringsprojecten/`,
 met naam en aantal adressen (`num_adressen`). Contactpersonen staan niet in de
@@ -19,15 +19,15 @@ projectlijsten. De paginering van deze lijst
 (`uitvoeringspagina`) blijft bewaard in de URL.
 
 Het tabblad 'Adressen' toont de adressen uit
-`GET /api/v1/saneringsprojecten/{id}/adressen/` met per adres de status uit de API.
+`GET /api/v1/saneringsprojecten/{id}/adressen/` met per adres de straat met
+huisnummer, de postcode, de stad en de status uit de API.
 De adressenlijst is gepagineerd; het paginanummer staat in de URL (`pagina`).
-Zoeken op straatnaam of postcode (`zoekterm`, in de API `zoek`) en het filter 'Status' (`status`) staan
-boven de lijst en blijven, net als het aantal items per pagina (`perPagina`), bewaard
-in de URL. Zoeken op straatnaam of postcode vindt gedeeltelijke overeenkomsten zonder
-op hoofdletters te letten; status gebruikt een exacte overeenkomst. Na filteren begint
+Zoeken op straatnaam of postcode (`zoekterm`, in de API `zoek`) staat boven de lijst
+en blijft, net als het aantal items per pagina (`perPagina`), bewaard in de URL. Zoeken
+vindt gedeeltelijke overeenkomsten zonder op hoofdletters te letten. Na zoeken begint
 de lijst weer op pagina 1.
 
-Het actieve tabblad (`tab`) blijft bewaard in de URL. De adresfilters en
+Het actieve tabblad (`tab`) blijft bewaard in de URL. De zoekterm en
 paginanummers blijven behouden bij wisselen van tabblad.
 
 Klik op 'Projectdetails' bij een uitvoeringsproject om

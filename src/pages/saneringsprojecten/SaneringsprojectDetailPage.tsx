@@ -27,17 +27,15 @@ const TAB_PARAM = "tab"
 
 // The first tab is the default: it is not in the URL.
 const tabs = [
-  { id: "algemeen", label: "Algemeen" },
+  { id: "contactpersoon", label: "Contactpersoon" },
   { id: "adressen", label: "Adressen" },
   { id: "uitvoeringsprojecten", label: "Uitvoeringsprojecten" },
 ]
 
 function ContactPerson({ contact }: { contact: Project["contactpersoon"] }) {
   const details = contact && [
-    {
-      label: "Naam",
-      value: `${contact.voornaam} ${contact.achternaam}`.trim(),
-    },
+    { label: "Voornaam", value: contact.voornaam },
+    { label: "Achternaam", value: contact.achternaam },
     { label: "Rol", value: contact.rol },
     {
       label: "E-mailadres",
@@ -64,7 +62,7 @@ function ContactPerson({ contact }: { contact: Project["contactpersoon"] }) {
             <Fragment key={label}>
               <DescriptionList.Term>{label}</DescriptionList.Term>
               <DescriptionList.Description>
-                {value || "Niet opgegeven"}
+                {value || "-"}
               </DescriptionList.Description>
             </Fragment>
           ))}

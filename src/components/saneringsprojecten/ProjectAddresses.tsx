@@ -19,11 +19,37 @@ import { pageSizeOptions, useListParams } from "@/hooks/useListParams"
 
 type ProjectAddress = components["schemas"]["SaneringsAdres"]
 
+const NOT_PROVIDED = "-"
+
+/** The street and house number in PDOK notation, e.g. "Foppingadreef 26A-1". */
+function formatStreetAndNumber({
+  street_name,
+  number,
+  suffix_letter,
+  suffix,
+}: ProjectAddress["adres"]) {
+  const houseNumber =
+    number !== null &&
+    `${number}${suffix_letter ?? ""}${suffix ? `-${suffix}` : ""}`
+  return [street_name, houseNumber].filter(Boolean).join(" ")
+}
+
 const columns = [
   {
-    key: "adres",
-    title: "Adres",
-    render: (address: ProjectAddress) => address.adres.full_address,
+    key: "straat",
+    title: "Straat",
+    render: ({ adres }: ProjectAddress) =>
+      formatStreetAndNumber(adres) || NOT_PROVIDED,
+  },
+  {
+    key: "postcode",
+    title: "Postcode",
+    render: ({ adres }: ProjectAddress) => adres.postal_code || NOT_PROVIDED,
+  },
+  {
+    key: "stad",
+    title: "Stad",
+    render: ({ adres }: ProjectAddress) => adres.city || NOT_PROVIDED,
   },
   {
     key: "status",
@@ -36,14 +62,9 @@ export function ProjectAddresses({ projectId }: { projectId: number }) {
   const { page, pageSize, getFilter, setFilters, setPageSize, pageLink } =
     useListParams()
   const search = getFilter("zoekterm")
-  const status = getFilter("status")
   const { data, isPending, isPlaceholderData, isError, refetch } =
-    useSaneringsprojectAdressen(projectId, page, pageSize, {
-      zoek: search,
-      status,
-    })
+    useSaneringsprojectAdressen(projectId, page, pageSize, search)
   const isLoading = isPending || isPlaceholderData
-  const hasFilters = search !== "" || status !== ""
 
   return (
     <Column gap="large">
@@ -56,25 +77,18 @@ export function ProjectAddresses({ projectId }: { projectId: number }) {
           value={search}
           onSearch={(value) => setFilters({ zoekterm: value })}
         />
-        {/* The API has no list of statuses yet, so this is no select. */}
-        <SearchFilter
-          label="Status"
-          placeholder="Vul de hele status in"
-          value={status}
-          onSearch={(value) => setFilters({ status: value })}
-        />
         <SelectFilter
           label="Items per pagina"
           options={pageSizeOptions}
           value={String(pageSize)}
           onChange={setPageSize}
         />
-        {hasFilters && (
+        {search && (
           <Button
             className={filterStyles.alignBottom}
             icon={CloseIcon}
             iconBefore
-            onClick={() => setFilters({ zoekterm: "", status: "" })}
+            onClick={() => setFilters({ zoekterm: "" })}
           >
             Wis alle filters
           </Button>
@@ -110,7 +124,7 @@ export function ProjectAddresses({ projectId }: { projectId: number }) {
             loading={isLoading}
             numLoadingRows={data?.results.length || 5}
             emptyPlaceholder={
-              hasFilters
+              search
                 ? "Geen adressen gevonden met deze filters."
                 : "Geen adressen gevonden in dit project."
             }
