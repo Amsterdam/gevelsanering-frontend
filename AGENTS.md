@@ -6,10 +6,11 @@ Gevelsanering is de applicatie van de gemeente Amsterdam (Wonen) voor het uitvoe
 
 ## Stack
 
-Dezelfde stack als `top-frontend-v2`: Vite, TypeScript, React 19, Amsterdam Design System (`@amsterdam/design-system-*`), CSS Modules, TanStack Query, react-hook-form + `@amsterdam/ee-ads-rhf` en React Router (`createBrowserRouter`).
+Dezelfde stack als `zaken-frontend`: Vite, TypeScript, React 19, Amsterdam Design System (`@amsterdam/design-system-*`), CSS Modules, TanStack Query, react-hook-form + `@amsterdam/ee-ads-rhf` en React Router (`createBrowserRouter`). Het design volgt `zaken-frontend` en `zwd-frontend`; die laatste gebruikt geen TanStack Query, dus neem de API-laag over van `zaken-frontend`.
 
 - **Eerst een voorbeeld, dan uitrollen.** Elke nieuwe soort wijziging begint met één pilot (één hook, component of pagina) die getest en goedgekeurd wordt. Voer een patroon nooit in één keer door de hele codebase door.
-- Kijk voor een nieuw onderdeel eerst of het Amsterdam Design System het al heeft, en daarna of `top-frontend-v2` er een voorbeeld van heeft.
+- Kijk voor een nieuw onderdeel eerst of het Amsterdam Design System het al heeft, en daarna of `zaken-frontend` of `zwd-frontend` er een voorbeeld van heeft. Verschillen die twee, volg dan de afspraken hieronder.
+- **Namen in de code zijn Engels** (`page`, `pageSize`). Nederlands zijn alleen de teksten in de interface, de paden en parameters in de URL (`pagina`, `perPagina`), de velden van de API (`naam`, `num_adressen`) en de begrippen uit het domein (`saneringsproject`, `uitvoeringsproject`).
 - Imports gebruiken de `@/`-alias voor `src/` (`@/components/...`, `@/api/hooks`).
 
 ## Structuur

@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import type { operations } from "@/__generated__/apiSchema"
 
 type ListOperation = operations["saneringsprojecten_list"]
@@ -33,11 +33,15 @@ async function fetchApi<T>(path: string, signal: AbortSignal): Promise<T> {
   return response.json()
 }
 
-export function useSaneringsprojecten(naam: string, pagina: number) {
+export function useSaneringsprojecten(
+  name: string,
+  page: number,
+  pageSize: number,
+) {
   const parameters = {
-    naam,
-    limit: PROJECTS_PAGE_SIZE,
-    offset: (pagina - 1) * PROJECTS_PAGE_SIZE,
+    naam: name,
+    limit: pageSize,
+    offset: (page - 1) * pageSize,
   } satisfies ListParameters
 
   return useQuery({
@@ -51,6 +55,8 @@ export function useSaneringsprojecten(naam: string, pagina: number) {
 
       return fetchApi<ProjectList>(`saneringsprojecten/?${search}`, signal)
     },
+    // The count and the pagination stay while the next page or filter loads.
+    placeholderData: keepPreviousData,
   })
 }
 

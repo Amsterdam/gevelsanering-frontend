@@ -21,6 +21,7 @@
     "@amsterdam/design-system-react": "^4.5.0",
     "@amsterdam/design-system-react-icons": "^2.3.0",
     "@amsterdam/design-system-tokens": "^4.4.0",
+    "@amsterdam/ee-ads-rhf": "^0.0.9",
     "@tanstack/react-query": "^5.108.9",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

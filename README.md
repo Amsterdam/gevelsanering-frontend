@@ -4,10 +4,11 @@
 
 De pagina `/saneringsprojecten` toont projecten uit
 `GET /api/v1/saneringsprojecten/`, met naam en aantal adressen (`num_adressen`).
-Het naamfilter gebruikt de API-parameter `naam`;
-de filterwaarde en pagina blijven bewaard in de URL (`naam` en `pagina`).
+Zoeken gebruikt de API-parameter `naam` en gebeurt tijdens het typen, na een korte
+pauze. De zoekterm, de pagina en het aantal items per pagina blijven bewaard in de
+URL (`naam`, `pagina` en `perPagina`).
 
-Klik op de projectnaam om `/saneringsprojecten/:id` te openen. Het tabblad
+Klik op 'Projectdetails' om `/saneringsprojecten/:id` te openen. Het tabblad
 'Algemeen' toont de contactgegevens. Het tabblad 'Uitvoeringsprojecten' toont de
 uitvoeringsprojecten binnen het
 saneringsproject uit `GET /api/v1/saneringsprojecten/{id}/uitvoeringsprojecten/`,

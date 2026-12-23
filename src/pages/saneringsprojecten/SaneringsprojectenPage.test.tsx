@@ -108,7 +108,7 @@ it("shows project names and address counts, including zero, without contact pers
     screen.getByRole("heading", { name: "Saneringsprojecten", level: 1 }),
   ).toBeTruthy()
   expect(fetchMock).toHaveBeenCalledWith(
-    "https://api.example.test/api/v1/saneringsprojecten/?limit=20&offset=0",
+    "https://api.example.test/api/v1/saneringsprojecten/?limit=25&offset=0",
     expect.objectContaining({ signal: expect.any(AbortSignal) }),
   )
 
@@ -117,13 +117,20 @@ it("shows project names and address counts, including zero, without contact pers
   )
 
   const table = await screen.findByRole("table", {
-    name: "Saneringsprojecten (2)",
+    name: "Saneringsprojecten",
   })
   expect(
-    within(table).getByRole("row", { name: "Centrum (project 1) 42" }),
+    await within(table).findByRole("row", {
+      name: "Centrum 42 Projectdetails van Centrum (project 1)",
+    }),
   ).toBeTruthy()
   expect(
-    within(table).getByRole("row", { name: "Noord (project 2) 0" }),
+    within(table).getByRole("row", {
+      name: "Noord 0 Projectdetails van Noord (project 2)",
+    }),
+  ).toBeTruthy()
+  expect(
+    screen.getByRole("heading", { name: "Saneringsprojecten (2)", level: 1 }),
   ).toBeTruthy()
   expect(within(table).queryByText("Anna")).toBeNull()
   expect(within(table).queryByText("Niet opgegeven")).toBeNull()
@@ -131,68 +138,92 @@ it("shows project names and address counts, including zero, without contact pers
     within(table)
       .getAllByRole("columnheader")
       .map((cell) => cell.textContent),
-  ).toEqual(["Naam", "Aantal adressen"])
+  ).toEqual(["Naam", "Aantal adressen", "Details"])
   expect(
-    within(table).getByRole("link", { name: "Centrum (project 1)" })
-      .textContent,
-  ).toBe("Centrum")
+    within(table)
+      .getByRole("link", { name: "Projectdetails van Centrum (project 1)" })
+      .getAttribute("href"),
+  ).toBe("/saneringsprojecten/1")
   expect(screen.queryByRole("status")).toBeNull()
 })
 
-it("preserves the name in pagination, resets the page when filtering and restores filters on back", async () => {
+const searchField = () =>
+  screen.getByRole<HTMLInputElement>("searchbox", { name: /Zoek/ })
+
+const mockProjectPages = () =>
   fetchMock.mockImplementation(async (input) => {
     const url = new URL(String(input), "http://localhost")
     const naam = url.searchParams.get("naam") ?? "Alle projecten"
     const offset = Number(url.searchParams.get("offset"))
     return projectList(
       [{ id: offset + 1, naam: `${naam} ${offset}`, num_adressen: 5 }],
-      45,
+      60,
     )
   })
+
+it("keeps the search in the pagination and goes back to page 1 on a new search", async () => {
+  mockProjectPages()
   renderPage("/saneringsprojecten?naam=Oost&pagina=2")
 
-  expect(await screen.findByText("Oost 20")).toBeTruthy()
-  expect(screen.getByRole("searchbox", { name: "Naam" })).toHaveProperty(
-    "value",
-    "Oost",
-  )
-  const pagination = screen.getByRole("navigation", {
-    name: "Saneringsprojecten",
-  })
-  const pageThree = within(pagination).getByRole("link", {
-    name: /Ga naar pagina\s*3/,
-  })
+  expect(await screen.findByText("Oost 25")).toBeTruthy()
+  expect(searchField().value).toBe("Oost")
+  const pageThree = within(
+    screen.getByRole("navigation", { name: "Saneringsprojecten" }),
+  ).getByRole("link", { name: /Ga naar pagina\s*3/ })
   expect(pageThree.getAttribute("href")).toBe(
     "/saneringsprojecten?naam=Oost&pagina=3",
   )
   fireEvent.click(pageThree)
-  expect(await screen.findByText("Oost 40")).toBeTruthy()
+  expect(await screen.findByText("Oost 50")).toBeTruthy()
 
-  fireEvent.change(screen.getByRole("searchbox", { name: "Naam" }), {
-    target: { value: "  Zuid & West  " },
-  })
-  fireEvent.click(screen.getByRole("button", { name: "Filteren" }))
+  fireEvent.change(searchField(), { target: { value: "  Zuid & West  " } })
+  fireEvent.click(screen.getByRole("button", { name: "Zoeken" }))
 
   expect(await screen.findByText("Zuid & West 0")).toBeTruthy()
   expect(router.state.location.search).toBe("?naam=Zuid+%26+West")
   expect(fetchMock).toHaveBeenLastCalledWith(
-    "https://api.example.test/api/v1/saneringsprojecten/?limit=20&offset=0&naam=Zuid+%26+West",
+    "https://api.example.test/api/v1/saneringsprojecten/?limit=25&offset=0&naam=Zuid+%26+West",
     expect.anything(),
   )
 
-  fireEvent.change(screen.getByRole("searchbox", { name: "Naam" }), {
-    target: { value: "" },
-  })
-  fireEvent.click(screen.getByRole("button", { name: "Filteren" }))
-  expect(await screen.findByText("Alle projecten 0")).toBeTruthy()
-  expect(router.state.location.search).toBe("")
-
+  // The search replaced page 3 in the history.
   await act(() => router.navigate(-1))
-  expect(await screen.findByText("Zuid & West 0")).toBeTruthy()
-  expect(screen.getByRole("searchbox", { name: "Naam" })).toHaveProperty(
-    "value",
-    "Zuid & West",
+  expect(await screen.findByText("Oost 25")).toBeTruthy()
+  expect(searchField().value).toBe("Oost")
+})
+
+it("searches while typing, without losing a page size chosen in the meantime", async () => {
+  mockProjectPages()
+  renderPage()
+  await screen.findByText("Alle projecten 0")
+
+  fireEvent.change(searchField(), { target: { value: "Noord" } })
+  expect(router.state.location.search).toBe("")
+  fireEvent.change(screen.getByRole("combobox", { name: "Items per pagina" }), {
+    target: { value: "10" },
+  })
+
+  expect(
+    await screen.findByText("Noord 0", undefined, { timeout: 2000 }),
+  ).toBeTruthy()
+  expect(router.state.location.search).toBe("?perPagina=10&naam=Noord")
+  expect(fetchMock).toHaveBeenLastCalledWith(
+    "https://api.example.test/api/v1/saneringsprojecten/?limit=10&offset=0&naam=Noord",
+    expect.anything(),
   )
+})
+
+it("clears the search and keeps the page size", async () => {
+  mockProjectPages()
+  renderPage("/saneringsprojecten?naam=Oost&perPagina=10&pagina=2")
+  await screen.findByText("Oost 10")
+
+  fireEvent.click(screen.getByRole("button", { name: "Wis alle filters" }))
+
+  expect(await screen.findByText("Alle projecten 0")).toBeTruthy()
+  expect(searchField().value).toBe("")
+  expect(router.state.location.search).toBe("?perPagina=10")
+  expect(screen.queryByRole("button", { name: "Wis alle filters" })).toBeNull()
 })
 
 it("shows an empty state when no projects match the name", async () => {
@@ -200,9 +231,10 @@ it("shows an empty state when no projects match the name", async () => {
   renderPage("/saneringsprojecten?naam=Onbekend")
 
   expect(
-    await screen.findByText("Geen saneringsprojecten gevonden."),
+    await screen.findByText(
+      "Er zijn geen saneringsprojecten gevonden voor de gekozen filters.",
+    ),
   ).toBeTruthy()
-  expect(screen.queryByRole("table")).toBeNull()
   expect(
     screen.queryByRole("navigation", { name: "Saneringsprojecten" }),
   ).toBeNull()
@@ -221,7 +253,7 @@ it.each(["http", "network"])(
 
     await screen.findByRole("alert")
     expect(screen.getAllByRole("alert")).toHaveLength(1)
-    expect(screen.queryByText("Geen saneringsprojecten gevonden.")).toBeNull()
+    expect(screen.queryByText(/geen saneringsprojecten/)).toBeNull()
     fireEvent.click(screen.getByRole("button", { name: "Opnieuw proberen" }))
 
     expect(await screen.findByText("Centrum")).toBeTruthy()
@@ -262,9 +294,13 @@ it("opens project details with contact information and paginated address statuse
   renderPage("/saneringsprojecten?naam=Centrum")
 
   const detailsLink = await screen.findByRole("link", {
-    name: "Centrum (project 1)",
+    name: "Projectdetails van Centrum (project 1)",
   })
-  expect(screen.getByRole("link", { name: "Centrum (project 2)" })).toBeTruthy()
+  expect(
+    screen.getByRole("link", {
+      name: "Projectdetails van Centrum (project 2)",
+    }),
+  ).toBeTruthy()
   fireEvent.click(detailsLink)
   expect(screen.getByText("Project laden...")).toBeTruthy()
 
@@ -309,7 +345,7 @@ it("opens project details with contact information and paginated address statuse
   await act(() => router.navigate(-1))
   await screen.findByText("Anna")
   await act(() => router.navigate(-1))
-  await screen.findByRole("table", { name: "Saneringsprojecten (2)" })
+  await screen.findByRole("heading", { name: "Saneringsprojecten (2)" })
   expect(router.state.location.search).toBe("?naam=Centrum")
 })
 
