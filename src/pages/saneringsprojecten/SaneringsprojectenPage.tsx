@@ -1,4 +1,3 @@
-import { useSearchParams } from "react-router"
 import {
   Alert,
   Button,
@@ -18,18 +17,10 @@ import { SelectFilter } from "@/components/filters/SelectFilter"
 import filterStyles from "@/components/filters/filters.module.css"
 import { PageHeading } from "@/components/PageHeading/PageHeading"
 import { Table } from "@/components/Table/Table"
+import { pageSizeOptions, useListParams } from "@/hooks/useListParams"
 import type { components } from "@/__generated__/apiSchema"
 
 type Project = components["schemas"]["SaneringsProject"]
-
-// The same choices as the overviews of zaken-frontend.
-const PAGE_SIZES = [10, 25, 100]
-const DEFAULT_PAGE_SIZE = 25
-
-const pageSizeOptions = PAGE_SIZES.map((size) => ({
-  value: String(size),
-  label: String(size),
-}))
 
 const columns = [
   {
@@ -64,37 +55,12 @@ const columns = [
 ]
 
 export default function SaneringsprojectenPage() {
-  const [searchParams, setSearchParams] = useSearchParams()
-  const name = searchParams.get("naam") ?? ""
-  const requestedPage = Number(searchParams.get("pagina") ?? 1)
-  const page =
-    Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
-  const requestedPageSize = Number(searchParams.get("perPagina"))
-  const pageSize = PAGE_SIZES.includes(requestedPageSize)
-    ? requestedPageSize
-    : DEFAULT_PAGE_SIZE
+  const { page, pageSize, getFilter, setFilters, setPageSize, pageLink } =
+    useListParams()
+  const name = getFilter("zoekterm")
   const { data, isPending, isPlaceholderData, isError, refetch } =
     useSaneringsprojecten(name, page, pageSize)
   const isLoading = isPending || isPlaceholderData
-
-  /** Changes a filter in the URL (empty: removes it) and goes back to page 1. */
-  const setFilter = (param: string, value: string) => {
-    const next = new URLSearchParams(searchParams)
-    if (value) next.set(param, value)
-    else next.delete(param)
-    next.delete("pagina")
-    // A filter is no step in the history: "back" leaves the overview.
-    setSearchParams(next, { replace: true })
-  }
-
-  const onChangePageSize = (value: string) =>
-    setFilter("perPagina", value === String(DEFAULT_PAGE_SIZE) ? "" : value)
-
-  const pageLink = (targetPage: number) => {
-    const next = new URLSearchParams(searchParams)
-    next.set("pagina", String(targetPage))
-    return `?${next}`
-  }
 
   return (
     <DefaultLayout>
@@ -109,20 +75,20 @@ export default function SaneringsprojectenPage() {
             <SearchFilter
               placeholder="Zoek op projectnaam"
               value={name}
-              onSearch={(value) => setFilter("naam", value)}
+              onSearch={(value) => setFilters({ zoekterm: value })}
             />
             <SelectFilter
               label="Items per pagina"
               options={pageSizeOptions}
               value={String(pageSize)}
-              onChange={onChangePageSize}
+              onChange={setPageSize}
             />
             {name && (
               <Button
                 className={filterStyles.alignBottom}
                 icon={CloseIcon}
                 iconBefore
-                onClick={() => setFilter("naam", "")}
+                onClick={() => setFilters({ zoekterm: "" })}
               >
                 Wis alle filters
               </Button>

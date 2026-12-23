@@ -1,4 +1,3 @@
-import { useSearchParams } from "react-router"
 import {
   Alert,
   Button,
@@ -6,12 +5,17 @@ import {
   Heading,
   Pagination,
   Paragraph,
+  Row,
 } from "@amsterdam/design-system-react"
+import { CloseIcon } from "@amsterdam/design-system-react-icons"
 import type { components } from "@/__generated__/apiSchema"
-import { PROJECTS_PAGE_SIZE, useSaneringsprojectAdressen } from "@/api/hooks"
+import { useSaneringsprojectAdressen } from "@/api/hooks"
 import { RouterLink } from "@/components/DefaultLayout/RouterLink"
-import { AddressFilters } from "@/components/filters/AddressFilters"
+import { SearchFilter } from "@/components/filters/SearchFilter"
+import { SelectFilter } from "@/components/filters/SelectFilter"
+import filterStyles from "@/components/filters/filters.module.css"
 import { Table } from "@/components/Table/Table"
+import { pageSizeOptions, useListParams } from "@/hooks/useListParams"
 
 type ProjectAddress = components["schemas"]["SaneringsAdres"]
 
@@ -29,39 +33,53 @@ const columns = [
 ]
 
 export function ProjectAddresses({ projectId }: { projectId: number }) {
-  const [searchParams, setSearchParams] = useSearchParams()
-  const zoek = searchParams.get("zoek") ?? ""
-  const status = searchParams.get("status") ?? ""
-  const requestedPage = Number(searchParams.get("pagina") ?? 1)
-  const pagina =
-    Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
-  const { data, isPending, isError, refetch } = useSaneringsprojectAdressen(
-    projectId,
-    pagina,
-    { zoek, status },
-  )
-
-  const onFilter = (search: string, addressStatus: string) => {
-    const next = new URLSearchParams(searchParams)
-    if (search) next.set("zoek", search)
-    else next.delete("zoek")
-    if (addressStatus) next.set("status", addressStatus)
-    else next.delete("status")
-    next.delete("pagina")
-    setSearchParams(next)
-  }
-
-  const pageLink = (page: number) => {
-    const next = new URLSearchParams(searchParams)
-    next.set("pagina", String(page))
-    return `?${next}`
-  }
+  const { page, pageSize, getFilter, setFilters, setPageSize, pageLink } =
+    useListParams()
+  const search = getFilter("zoekterm")
+  const status = getFilter("status")
+  const { data, isPending, isPlaceholderData, isError, refetch } =
+    useSaneringsprojectAdressen(projectId, page, pageSize, {
+      zoek: search,
+      status,
+    })
+  const isLoading = isPending || isPlaceholderData
+  const hasFilters = search !== "" || status !== ""
 
   return (
     <Column gap="large">
-      <Heading level={2}>Adressen</Heading>
-      <AddressFilters zoek={zoek} status={status} onFilter={onFilter} />
-      {isPending && <Paragraph role="status">Adressen laden...</Paragraph>}
+      <Heading level={2}>
+        {data ? `Adressen (${data.count})` : "Adressen"}
+      </Heading>
+      <div className={filterStyles.filters}>
+        <SearchFilter
+          placeholder="Zoek op straatnaam of postcode"
+          value={search}
+          onSearch={(value) => setFilters({ zoekterm: value })}
+        />
+        {/* The API has no list of statuses yet, so this is no select. */}
+        <SearchFilter
+          label="Status"
+          placeholder="Vul de hele status in"
+          value={status}
+          onSearch={(value) => setFilters({ status: value })}
+        />
+        <SelectFilter
+          label="Items per pagina"
+          options={pageSizeOptions}
+          value={String(pageSize)}
+          onChange={setPageSize}
+        />
+        {hasFilters && (
+          <Button
+            className={filterStyles.alignBottom}
+            icon={CloseIcon}
+            iconBefore
+            onClick={() => setFilters({ zoekterm: "", status: "" })}
+          >
+            Wis alle filters
+          </Button>
+        )}
+      </div>
       {isError ? (
         <Alert
           heading="Adressen ophalen mislukt"
@@ -77,32 +95,38 @@ export function ProjectAddresses({ projectId }: { projectId: number }) {
           </Column>
         </Alert>
       ) : (
-        data && (
-          <>
-            {data.results.length > 0 ? (
-              <Table
-                caption={`Adressen (${data.count})`}
-                columns={columns}
-                data={data.results}
-              />
-            ) : (
-              <Paragraph role="status">
-                {zoek || status
-                  ? "Geen adressen gevonden met deze filters."
-                  : "Geen adressen gevonden in dit project."}
-              </Paragraph>
-            )}
-            {data.count > PROJECTS_PAGE_SIZE && (
+        <>
+          {isLoading && (
+            <p className="ams-visually-hidden" role="status">
+              Adressen laden...
+            </p>
+          )}
+          <Table
+            caption="Adressen"
+            hideCaption
+            fullWidth
+            columns={columns}
+            data={data?.results ?? []}
+            loading={isLoading}
+            numLoadingRows={data?.results.length || 5}
+            emptyPlaceholder={
+              hasFilters
+                ? "Geen adressen gevonden met deze filters."
+                : "Geen adressen gevonden in dit project."
+            }
+          />
+          {data && data.count > pageSize && (
+            <Row align="center">
               <Pagination
                 accessibleName="Adressen"
-                page={pagina}
-                totalPages={Math.ceil(data.count / PROJECTS_PAGE_SIZE)}
+                page={page}
+                totalPages={Math.ceil(data.count / pageSize)}
                 linkComponent={RouterLink}
                 linkTemplate={pageLink}
               />
-            )}
-          </>
-        )
+            </Row>
+          )}
+        </>
       )}
     </Column>
   )

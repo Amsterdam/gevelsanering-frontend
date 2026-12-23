@@ -32,7 +32,7 @@ Dezelfde stack als `zaken-frontend`: Vite, TypeScript, React 19, Amsterdam Desig
 
 - **Meldingen:** een ADS-`Alert` is voor fouten en informatie; een geslaagde actie geeft een toast (`src/components/toasts`). Toon één melding per fout, niet een toast én een melding op de pagina.
 - **Tabellen:** gebruik het gedeelde `Table`. Rijen zijn niet klikbaar: de laatste kolom heeft een link "Zaakdetails" (ADS `StandaloneLink`) met een uniek `aria-label`. Sorteren gaat via een apart veld "Sorteren op", niet via de kolomkop.
-- **Filters:** staan boven de tabel (`src/components/filters`) en in de URL, met Nederlandse namen voor parameters en waarden.
+- **Filters:** staan boven de tabel (`src/components/filters`) en in de URL, met Nederlandse namen voor parameters en waarden. Vaste namen: `zoekterm` voor de zoekbalk (ook als de API het anders noemt), `pagina`, `perPagina` en `tab` voor het actieve tabblad.
 - **Formulieren:** slaan direct op, zonder bevestigingsscherm. Een pagina gebruikt `FormPage` (bij een zaak `case/CaseFormPage`), een venster `FormDialog`.
 - **Validatie:** op een pagina blijft de verzendknop aan en staat de `InvalidFormAlert` onder de paginatitel; in een venster is de knop uit zolang het formulier ongeldig is. Gebruik `mapErrorsToAlert` uit `@/shared/mapErrorsToAlert`, niet die uit `ee-ads-rhf`.
 - **Velden:** in een venster krijgt elk veld `inFieldSet`. Een voorwaardelijk veld gebruikt `shouldShow`, niet `{voorwaarde && ...}`. Kan een lijst lang worden, gebruik dan een keuzelijst in plaats van keuzerondjes.

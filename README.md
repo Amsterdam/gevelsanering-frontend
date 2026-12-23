@@ -8,7 +8,7 @@ uitvoeringsprojecten (`num_uitvoeringsprojecten`) en aantal adressen
 (`num_adressen`).
 Zoeken gebruikt de API-parameter `naam` en gebeurt tijdens het typen, na een korte
 pauze. De zoekterm, de pagina en het aantal items per pagina blijven bewaard in de
-URL (`naam`, `pagina` en `perPagina`).
+URL (`zoekterm`, `pagina` en `perPagina`).
 
 Klik op 'Projectdetails' om `/saneringsprojecten/:id` te openen. Het tabblad
 'Algemeen' toont de contactgegevens. Het tabblad 'Uitvoeringsprojecten' toont de
@@ -21,15 +21,16 @@ projectlijsten. De paginering van deze lijst
 Het tabblad 'Adressen' toont de adressen uit
 `GET /api/v1/saneringsprojecten/{id}/adressen/` met per adres de status uit de API.
 De adressenlijst is gepagineerd; het paginanummer staat in de URL (`pagina`).
-De filters 'Straatnaam of postcode' (`zoek`) en 'Status' (`status`) staan boven de
-lijst en blijven ook bewaard in de URL. Zoeken op straatnaam of postcode vindt
-gedeeltelijke overeenkomsten zonder op hoofdletters te letten; status gebruikt een
-exacte overeenkomst. Na filteren begint de lijst weer op pagina 1.
+Zoeken op straatnaam of postcode (`zoekterm`, in de API `zoek`) en het filter 'Status' (`status`) staan
+boven de lijst en blijven, net als het aantal items per pagina (`perPagina`), bewaard
+in de URL. Zoeken op straatnaam of postcode vindt gedeeltelijke overeenkomsten zonder
+op hoofdletters te letten; status gebruikt een exacte overeenkomst. Na filteren begint
+de lijst weer op pagina 1.
 
-Het actieve tabblad (`tabblad`) blijft bewaard in de URL. De adresfilters en
+Het actieve tabblad (`tab`) blijft bewaard in de URL. De adresfilters en
 paginanummers blijven behouden bij wisselen van tabblad.
 
-Klik op de naam van een uitvoeringsproject om
+Klik op 'Projectdetails' bij een uitvoeringsproject om
 `/saneringsprojecten/:id/uitvoeringsprojecten/:uitvoeringsprojectId` te openen.
 Deze detailpagina toont alle uitvoeringsadressen, verdeeld over pagina's, uit
 `GET /api/v1/uitvoeringsprojecten/{id}/adressen/`. De status per rij is de status

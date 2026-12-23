@@ -70,13 +70,14 @@ export function useSaneringsproject(id: number) {
 
 export function useSaneringsprojectAdressen(
   id: number,
-  pagina: number,
+  page: number,
+  pageSize: number,
   filters: Pick<ProjectAddressParameters, "zoek" | "status">,
 ) {
   const parameters = {
     ...filters,
-    limit: PROJECTS_PAGE_SIZE,
-    offset: (pagina - 1) * PROJECTS_PAGE_SIZE,
+    limit: pageSize,
+    offset: (page - 1) * pageSize,
   } satisfies ProjectAddressParameters
 
   return useQuery({
@@ -93,16 +94,17 @@ export function useSaneringsprojectAdressen(
         signal,
       )
     },
+    placeholderData: keepPreviousData,
   })
 }
 
 export function useSaneringsprojectUitvoeringsprojecten(
   id: number,
-  pagina: number,
+  page: number,
 ) {
   const parameters = {
     limit: PROJECTS_PAGE_SIZE,
-    offset: (pagina - 1) * PROJECTS_PAGE_SIZE,
+    offset: (page - 1) * PROJECTS_PAGE_SIZE,
   } satisfies NonNullable<
     operations["saneringsprojecten_uitvoeringsprojecten_list"]["parameters"]["query"]
   >
@@ -119,6 +121,7 @@ export function useSaneringsprojectUitvoeringsprojecten(
         signal,
       )
     },
+    placeholderData: keepPreviousData,
   })
 }
 

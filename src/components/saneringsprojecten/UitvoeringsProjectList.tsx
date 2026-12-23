@@ -1,12 +1,12 @@
-import { useSearchParams } from "react-router"
 import {
   Alert,
   Button,
   Column,
   Heading,
-  Link,
   Pagination,
   Paragraph,
+  Row,
+  StandaloneLink,
 } from "@amsterdam/design-system-react"
 import type { components } from "@/__generated__/apiSchema"
 import {
@@ -15,6 +15,7 @@ import {
 } from "@/api/hooks"
 import { RouterLink } from "@/components/DefaultLayout/RouterLink"
 import { Table } from "@/components/Table/Table"
+import { useListParams } from "@/hooks/useListParams"
 
 type UitvoeringsProject = components["schemas"]["UitvoeringsProject"]
 
@@ -22,43 +23,40 @@ const columns = [
   {
     key: "naam",
     title: "Naam",
-    render: (project: UitvoeringsProject) => (
-      <Link
-        href={`/saneringsprojecten/${project.saneringsproject}/uitvoeringsprojecten/${project.id}`}
-        linkComponent={RouterLink}
-        aria-label={`${project.naam} (uitvoeringsproject ${project.id})`}
-      >
-        {project.naam}
-      </Link>
-    ),
+    render: (project: UitvoeringsProject) => project.naam,
   },
   {
     key: "num_adressen",
     title: "Aantal adressen",
     render: (project: UitvoeringsProject) => project.num_adressen,
   },
+  {
+    key: "details",
+    title: <span className="ams-visually-hidden">Details</span>,
+    render: (project: UitvoeringsProject) => (
+      <StandaloneLink
+        href={`/saneringsprojecten/${project.saneringsproject}/uitvoeringsprojecten/${project.id}`}
+        linkComponent={RouterLink}
+        // Names are not unique, so the number is part of it.
+        aria-label={`Projectdetails van ${project.naam} (uitvoeringsproject ${project.id})`}
+      >
+        Projectdetails
+      </StandaloneLink>
+    ),
+  },
 ]
 
 export function UitvoeringsProjectList({ projectId }: { projectId: number }) {
-  const [searchParams] = useSearchParams()
-  const requestedPage = Number(searchParams.get("uitvoeringspagina") ?? 1)
-  const pagina =
-    Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
-  const { data, isPending, isError, refetch } =
-    useSaneringsprojectUitvoeringsprojecten(projectId, pagina)
-
-  const pageLink = (page: number) => {
-    const next = new URLSearchParams(searchParams)
-    next.set("uitvoeringspagina", String(page))
-    return `?${next}`
-  }
+  const { page, pageLink } = useListParams("uitvoeringspagina")
+  const { data, isPending, isPlaceholderData, isError, refetch } =
+    useSaneringsprojectUitvoeringsprojecten(projectId, page)
+  const isLoading = isPending || isPlaceholderData
 
   return (
     <Column gap="large">
-      <Heading level={2}>Uitvoeringsprojecten</Heading>
-      {isPending && (
-        <Paragraph role="status">Uitvoeringsprojecten laden...</Paragraph>
-      )}
+      <Heading level={2}>
+        {data ? `Uitvoeringsprojecten (${data.count})` : "Uitvoeringsprojecten"}
+      </Heading>
       {isError ? (
         <Alert
           heading="Uitvoeringsprojecten ophalen mislukt"
@@ -75,30 +73,34 @@ export function UitvoeringsProjectList({ projectId }: { projectId: number }) {
           </Column>
         </Alert>
       ) : (
-        data && (
-          <>
-            {data.results.length > 0 ? (
-              <Table
-                caption={`Uitvoeringsprojecten (${data.count})`}
-                columns={columns}
-                data={data.results}
-              />
-            ) : (
-              <Paragraph role="status">
-                Geen uitvoeringsprojecten gevonden in dit saneringsproject.
-              </Paragraph>
-            )}
-            {data.count > PROJECTS_PAGE_SIZE && (
+        <>
+          {isLoading && (
+            <p className="ams-visually-hidden" role="status">
+              Uitvoeringsprojecten laden...
+            </p>
+          )}
+          <Table
+            caption="Uitvoeringsprojecten"
+            hideCaption
+            fullWidth
+            columns={columns}
+            data={data?.results ?? []}
+            loading={isLoading}
+            numLoadingRows={data?.results.length || 5}
+            emptyPlaceholder="Geen uitvoeringsprojecten gevonden in dit saneringsproject."
+          />
+          {data && data.count > PROJECTS_PAGE_SIZE && (
+            <Row align="center">
               <Pagination
                 accessibleName="Uitvoeringsprojecten"
-                page={pagina}
+                page={page}
                 totalPages={Math.ceil(data.count / PROJECTS_PAGE_SIZE)}
                 linkComponent={RouterLink}
                 linkTemplate={pageLink}
               />
-            )}
-          </>
-        )
+            </Row>
+          )}
+        </>
       )}
     </Column>
   )

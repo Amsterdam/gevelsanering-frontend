@@ -110,12 +110,12 @@ it("opens an uitvoeringsproject from its list and paginates its addresses with t
     }
   })
   const parentSearch =
-    "?tabblad=uitvoeringsprojecten&uitvoeringspagina=2&zoek=Dam&status=Nieuw&pagina=3"
+    "?tab=uitvoeringsprojecten&uitvoeringspagina=2&zoekterm=Dam&status=Nieuw&pagina=3"
   renderPage(`/saneringsprojecten/1${parentSearch}`)
 
   fireEvent.click(
     await screen.findByRole("link", {
-      name: "Uitvoering Centrum (uitvoeringsproject 101)",
+      name: "Projectdetails van Uitvoering Centrum (uitvoeringsproject 101)",
     }),
   )
   expect(screen.getByText("Uitvoeringsproject laden...")).toBeTruthy()
@@ -166,14 +166,14 @@ it("opens an uitvoeringsproject from its list and paginates its addresses with t
   await screen.findByText("Dam 1, 1012JS Amsterdam")
   await act(() => router.navigate(-1))
   await screen.findByRole("link", {
-    name: "Uitvoering Centrum (uitvoeringsproject 101)",
+    name: "Projectdetails van Uitvoering Centrum (uitvoeringsproject 101)",
   })
   expect(router.state.location.search).toBe(parentSearch)
   expect(
     screen
-      .getByRole("tab", { name: "Uitvoeringsprojecten" })
-      .getAttribute("aria-selected"),
-  ).toBe("true")
+      .getByRole("link", { name: "Uitvoeringsprojecten" })
+      .getAttribute("aria-current"),
+  ).toBe("page")
 })
 
 it("supports a direct detail URL and shows an empty state when there are no uitvoeringsadressen", async () => {

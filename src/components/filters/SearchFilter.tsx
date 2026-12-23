@@ -3,6 +3,7 @@ import { Field, Label, SearchField } from "@amsterdam/design-system-react"
 import styles from "./filters.module.css"
 
 type Props = {
+  label?: string
   /** What you can search on, e.g. "Zoek op projectnaam". */
   placeholder: string
   /** The search in the URL. */
@@ -13,7 +14,12 @@ type Props = {
 const DELAY = 750
 
 /** Searches while you type, after a short pause, or at once with the button. */
-export function SearchFilter({ placeholder, value, onSearch }: Props) {
+export function SearchFilter({
+  label = "Zoeken",
+  placeholder,
+  value,
+  onSearch,
+}: Props) {
   const id = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const timer = useRef<number>(undefined)
@@ -57,7 +63,7 @@ export function SearchFilter({ placeholder, value, onSearch }: Props) {
 
   return (
     <Field className={styles.search}>
-      <Label htmlFor={id}>Zoeken</Label>
+      <Label htmlFor={id}>{label}</Label>
       <SearchField onSubmit={onSubmit}>
         <SearchField.Input
           ref={inputRef}

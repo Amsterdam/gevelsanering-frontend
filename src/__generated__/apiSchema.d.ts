@@ -68,6 +68,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/saneringsprojecten/{id}/adressen/{adres_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Remove a saneringsadres link using its id from the address list. The address record is kept. Removal is blocked while uitvoeringsadres links reference this saneringsadres. */
+        delete: operations["saneringsprojecten_adressen_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/saneringsprojecten/{id}/uitvoeringsprojecten/": {
         parameters: {
             query?: never;
@@ -154,6 +171,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/uitvoeringsprojecten/{id}/adressen/{adres_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Remove an uitvoeringsadres link using its id from the address list. The saneringsadres and address records are kept. */
+        delete: operations["uitvoeringsprojecten_adressen_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -188,7 +222,8 @@ export interface components {
             /** Format: email */
             email: string;
             telefoon: string;
-            naam: string;
+            voornaam: string;
+            achternaam: string;
             rol: string;
         };
         PaginatedSaneringsAdresList: {
@@ -501,6 +536,35 @@ export interface operations {
             };
         };
     };
+    saneringsprojecten_adressen_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                adres_id: number;
+                /** @description A unique integer value identifying this Saneringsproject. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The saneringsadres is still linked to uitvoeringsproject. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     saneringsprojecten_uitvoeringsprojecten_list: {
         parameters: {
             query?: {
@@ -687,6 +751,28 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["UitvoeringsAdres"];
                 };
+            };
+        };
+    };
+    uitvoeringsprojecten_adressen_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                adres_id: number;
+                /** @description A unique integer value identifying this Uitvoeringsproject. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
