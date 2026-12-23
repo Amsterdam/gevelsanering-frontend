@@ -61,7 +61,7 @@ export interface paths {
         };
         get: operations["saneringsprojecten_adressen_list"];
         put?: never;
-        post?: never;
+        post: operations["saneringsprojecten_adressen_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -147,7 +147,7 @@ export interface paths {
         };
         get: operations["uitvoeringsprojecten_adressen_list"];
         put?: never;
-        post?: never;
+        post: operations["uitvoeringsprojecten_adressen_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -158,6 +158,14 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AddSaneringsAdres: {
+            adres_id: number;
+            status: string;
+        };
+        AddUitvoeringsAdres: {
+            sanerings_adres_id: number;
+            status: string;
+        };
         Address: {
             bag_id: string;
             readonly city: string | null;
@@ -286,6 +294,7 @@ export interface components {
             readonly id: number;
             naam: string;
             readonly num_adressen: number;
+            readonly num_uitvoeringsprojecten: number;
             contactpersoon?: components["schemas"]["ContactPersoon"];
             contactpersoon_id?: number;
         };
@@ -416,7 +425,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description A unique integer value identifying this sanerings project. */
+                /** @description A unique integer value identifying this Saneringsproject. */
                 id: number;
             };
             cookie?: never;
@@ -447,7 +456,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                /** @description A unique integer value identifying this sanerings project. */
+                /** @description A unique integer value identifying this Saneringsproject. */
                 id: number;
             };
             cookie?: never;
@@ -464,6 +473,34 @@ export interface operations {
             };
         };
     };
+    saneringsprojecten_adressen_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Saneringsproject. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddSaneringsAdres"];
+                "application/x-www-form-urlencoded": components["schemas"]["AddSaneringsAdres"];
+                "multipart/form-data": components["schemas"]["AddSaneringsAdres"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaneringsAdres"];
+                };
+            };
+        };
+    };
     saneringsprojecten_uitvoeringsprojecten_list: {
         parameters: {
             query?: {
@@ -474,7 +511,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                /** @description A unique integer value identifying this sanerings project. */
+                /** @description A unique integer value identifying this Saneringsproject. */
                 id: number;
             };
             cookie?: never;
@@ -496,7 +533,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description A unique integer value identifying this sanerings project. */
+                /** @description A unique integer value identifying this Saneringsproject. */
                 id: number;
             };
             cookie?: never;
@@ -581,7 +618,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description A unique integer value identifying this uitvoerings project. */
+                /** @description A unique integer value identifying this Uitvoeringsproject. */
                 id: number;
             };
             cookie?: never;
@@ -608,7 +645,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                /** @description A unique integer value identifying this uitvoerings project. */
+                /** @description A unique integer value identifying this Uitvoeringsproject. */
                 id: number;
             };
             cookie?: never;
@@ -621,6 +658,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedUitvoeringsAdresList"];
+                };
+            };
+        };
+    };
+    uitvoeringsprojecten_adressen_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Uitvoeringsproject. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddUitvoeringsAdres"];
+                "application/x-www-form-urlencoded": components["schemas"]["AddUitvoeringsAdres"];
+                "multipart/form-data": components["schemas"]["AddUitvoeringsAdres"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UitvoeringsAdres"];
                 };
             };
         };
