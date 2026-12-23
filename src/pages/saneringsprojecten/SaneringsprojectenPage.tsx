@@ -38,6 +38,11 @@ const columns = [
     render: (project: Project) => project.naam,
   },
   {
+    key: "num_uitvoeringsprojecten",
+    title: "Aantal uitvoeringsprojecten",
+    render: (project: Project) => project.num_uitvoeringsprojecten,
+  },
+  {
     key: "num_adressen",
     title: "Aantal adressen",
     render: (project: Project) => project.num_adressen,

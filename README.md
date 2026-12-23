@@ -3,7 +3,9 @@
 ## Saneringsprojecten
 
 De pagina `/saneringsprojecten` toont projecten uit
-`GET /api/v1/saneringsprojecten/`, met naam en aantal adressen (`num_adressen`).
+`GET /api/v1/saneringsprojecten/`, met naam, aantal
+uitvoeringsprojecten (`num_uitvoeringsprojecten`) en aantal adressen
+(`num_adressen`).
 Zoeken gebruikt de API-parameter `naam` en gebeurt tijdens het typen, na een korte
 pauze. De zoekterm, de pagina en het aantal items per pagina blijven bewaard in de
 URL (`naam`, `pagina` en `perPagina`).

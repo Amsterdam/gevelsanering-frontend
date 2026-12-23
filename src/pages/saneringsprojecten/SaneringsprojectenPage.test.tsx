@@ -25,6 +25,7 @@ const projectDetails = {
   id: 1,
   naam: "Centrum",
   num_adressen: 42,
+  num_uitvoeringsprojecten: 3,
   contactpersoon: {
     id: 10,
     naam: "Anna",
@@ -113,7 +114,10 @@ it("shows project names and address counts, including zero, without contact pers
   )
 
   resolveResponse(
-    projectList([projectDetails, { id: 2, naam: "Noord", num_adressen: 0 }]),
+    projectList([
+      projectDetails,
+      { id: 2, naam: "Noord", num_adressen: 0, num_uitvoeringsprojecten: 0 },
+    ]),
   )
 
   const table = await screen.findByRole("table", {
@@ -121,12 +125,12 @@ it("shows project names and address counts, including zero, without contact pers
   })
   expect(
     await within(table).findByRole("row", {
-      name: "Centrum 42 Projectdetails van Centrum (project 1)",
+      name: "Centrum 3 42 Projectdetails van Centrum (project 1)",
     }),
   ).toBeTruthy()
   expect(
     within(table).getByRole("row", {
-      name: "Noord 0 Projectdetails van Noord (project 2)",
+      name: "Noord 0 0 Projectdetails van Noord (project 2)",
     }),
   ).toBeTruthy()
   expect(
@@ -138,7 +142,12 @@ it("shows project names and address counts, including zero, without contact pers
     within(table)
       .getAllByRole("columnheader")
       .map((cell) => cell.textContent),
-  ).toEqual(["Naam", "Aantal adressen", "Details"])
+  ).toEqual([
+    "Naam",
+    "Aantal uitvoeringsprojecten",
+    "Aantal adressen",
+    "Details",
+  ])
   expect(
     within(table)
       .getByRole("link", { name: "Projectdetails van Centrum (project 1)" })
@@ -156,7 +165,14 @@ const mockProjectPages = () =>
     const naam = url.searchParams.get("naam") ?? "Alle projecten"
     const offset = Number(url.searchParams.get("offset"))
     return projectList(
-      [{ id: offset + 1, naam: `${naam} ${offset}`, num_adressen: 5 }],
+      [
+        {
+          id: offset + 1,
+          naam: `${naam} ${offset}`,
+          num_adressen: 5,
+          num_uitvoeringsprojecten: 1,
+        },
+      ],
       60,
     )
   })
@@ -268,7 +284,12 @@ it("opens project details with contact information and paginated address statuse
       case "/api/v1/saneringsprojecten/":
         return projectList([
           projectDetails,
-          { id: 2, naam: "Centrum", num_adressen: 0 },
+          {
+            id: 2,
+            naam: "Centrum",
+            num_adressen: 0,
+            num_uitvoeringsprojecten: 0,
+          },
         ])
       case "/api/v1/saneringsprojecten/1/":
         return Response.json(projectDetails)
@@ -352,7 +373,12 @@ it("opens project details with contact information and paginated address statuse
 it("supports a direct detail URL without a contact person or addresses", async () => {
   fetchMock
     .mockResolvedValueOnce(
-      Response.json({ id: 9, naam: "Noord", num_adressen: 0 }),
+      Response.json({
+        id: 9,
+        naam: "Noord",
+        num_adressen: 0,
+        num_uitvoeringsprojecten: 0,
+      }),
     )
     .mockResolvedValueOnce(addressList([]))
   renderPage("/saneringsprojecten/9")
