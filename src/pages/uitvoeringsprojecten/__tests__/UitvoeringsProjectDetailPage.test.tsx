@@ -9,6 +9,7 @@ import {
 } from "@testing-library/react"
 import { createMemoryRouter, RouterProvider } from "react-router"
 import type { components } from "@/__generated__/apiSchema"
+import { ToastProvider } from "@/components/toasts/ToastProvider"
 import { routes } from "@/router/routes"
 
 const fetchMock = vi.fn<typeof fetch>()
@@ -20,7 +21,8 @@ const uitvoeringsProject = {
   naam: "Uitvoering Centrum",
   num_adressen: 21,
   saneringsproject: 1,
-} satisfies components["schemas"]["UitvoeringsProject"]
+  sanerings_adres_ids: [1, 2],
+} satisfies components["schemas"]["UitvoeringsProjectDetail"]
 
 const uitvoeringsAdres = (
   id: number,
@@ -65,7 +67,9 @@ function renderPage(path = "/saneringsprojecten/1/uitvoeringsprojecten/101") {
 
   render(
     <QueryClientProvider client={client}>
-      <RouterProvider router={router} />
+      <ToastProvider>
+        <RouterProvider router={router} />
+      </ToastProvider>
     </QueryClientProvider>,
   )
 }

@@ -15,7 +15,7 @@ Dezelfde stack als `zaken-frontend`: Vite, TypeScript, React 19, Amsterdam Desig
 
 ## Structuur
 
-De app is in opbouw. Een aantal onderdelen hieronder bestaat nog niet en komt nog, onder andere `FormPage`, `FormDialog`, `RequirePermissions`, `useApiFetch`, de query keys, `mapErrorsToAlert`, `src/types` en de Hulp-pagina. Heb je er een nodig, neem dan `zaken-frontend` als voorbeeld.
+De app is in opbouw. Een aantal onderdelen hieronder bestaat nog niet en komt nog, onder andere `FormDialog`, `RequirePermissions`, `useApiFetch`, de query keys, `src/types` en de Hulp-pagina. Heb je er een nodig, neem dan `zaken-frontend` als voorbeeld.
 
 - `src/api`: de hooks voor de API (TanStack Query) per onderwerp in `src/api/hooks` (importeer ze uit `@/api/hooks`), de query keys en `useApiFetch`.
 - `src/components`: gedeelde componenten (mappen met een hoofdletter, zoals `Table`, `FormPage`, `FormDialog`, `DefaultLayout`) en de componenten van één onderdeel van de app (mappen met een kleine letter, zoals `case`, `cases`, `addresses`, `tasks`).
@@ -37,7 +37,7 @@ De app is in opbouw. Een aantal onderdelen hieronder bestaat nog niet en komt no
 - **Tabellen:** gebruik het gedeelde `Table`. Rijen zijn niet klikbaar: de laatste kolom heeft een link "Zaakdetails" (ADS `StandaloneLink`) met een uniek `aria-label`. Sorteren gaat via een apart veld "Sorteren op", niet via de kolomkop.
 - **Filters:** staan boven de tabel (`src/components/filters`) en in de URL, met Nederlandse namen voor parameters en waarden. Vaste namen: `zoekterm` voor de zoekbalk (ook als de API het anders noemt), `pagina`, `perPagina` en `tab` voor het actieve tabblad.
 - **Formulieren:** slaan direct op, zonder bevestigingsscherm. Een pagina gebruikt `FormPage` (bij een zaak `case/CaseFormPage`), een venster `FormDialog`.
-- **Validatie:** op een pagina blijft de verzendknop aan en staat de `InvalidFormAlert` onder de paginatitel; in een venster is de knop uit zolang het formulier ongeldig is. Gebruik `mapErrorsToAlert` uit `@/shared/mapErrorsToAlert`, niet die uit `ee-ads-rhf`.
+- **Validatie:** op een pagina blijft de verzendknop aan en staat de `InvalidFormAlert` onder de paginatitel (uitzondering: kies je alleen iets uit een lijst, dan verschijnt de knop pas als er iets gekozen is); in een venster is de knop uit zolang het formulier ongeldig is. Gebruik `mapErrorsToAlert` uit `@/shared/mapErrorsToAlert`, niet die uit `ee-ads-rhf`.
 - **Velden:** in een venster krijgt elk veld `inFieldSet`. Een voorwaardelijk veld gebruikt `shouldShow`, niet `{voorwaarde && ...}`. Kan een lijst lang worden, gebruik dan een keuzelijst in plaats van keuzerondjes.
 - **Layout:** gebruik de layoutcomponenten van ADS (`Grid`, `Column`, `Row`) in plaats van eigen CSS.
 - **Na een mutatie:** werk de cache bij voor wat de wijziging toont, in plaats van alles opnieuw op te halen.

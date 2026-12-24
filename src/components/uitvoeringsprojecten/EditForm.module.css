@@ -1,0 +1,5 @@
+/* Half the white area, as in the other forms, next to the buttons. */
+.name {
+  flex: 0 1 50%;
+  min-inline-size: 16rem;
+}

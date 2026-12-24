@@ -1,5 +1,10 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import type { operations } from "@/__generated__/apiSchema"
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query"
+import type { components, operations } from "@/__generated__/apiSchema"
 import { fetchApi } from "@/api/fetchApi"
 import { stringifyQueryParams, toPageParams } from "@/api/utils/queryParams"
 import { PROJECTS_PAGE_SIZE } from "@/config/pagination"
@@ -32,5 +37,35 @@ export function useUitvoeringsProjectAdressen(id: number, page: number) {
         `uitvoeringsprojecten/${id}/adressen/?${stringifyQueryParams(parameters)}`,
       ),
     placeholderData: keepPreviousData,
+  })
+}
+
+export function useUpdateUitvoeringsproject(id: number) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (
+      data: components["schemas"]["PatchedUpdateUitvoeringsProject"],
+    ) =>
+      fetchApi<UitvoeringsProject>(`uitvoeringsprojecten/${id}/`, {
+        method: "PATCH",
+        data,
+      }),
+    onSuccess: (project) => {
+      queryClient.setQueryData(["uitvoeringsprojecten", id], project)
+      return Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["uitvoeringsprojecten", id, "adressen"],
+        }),
+        // The list it is in, which shows the name and the number of addresses.
+        queryClient.invalidateQueries({
+          queryKey: [
+            "saneringsprojecten",
+            project.saneringsproject,
+            "uitvoeringsprojecten",
+          ],
+        }),
+      ])
+    },
   })
 }

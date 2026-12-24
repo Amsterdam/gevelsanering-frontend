@@ -1,5 +1,10 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import type { operations } from "@/__generated__/apiSchema"
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query"
+import type { components, operations } from "@/__generated__/apiSchema"
 import { fetchApi } from "@/api/fetchApi"
 import { stringifyQueryParams, toPageParams } from "@/api/utils/queryParams"
 import { PROJECTS_PAGE_SIZE } from "@/config/pagination"
@@ -86,5 +91,30 @@ export function useSaneringsprojectUitvoeringsprojecten(
         `saneringsprojecten/${id}/uitvoeringsprojecten/?${stringifyQueryParams(parameters)}`,
       ),
     placeholderData: keepPreviousData,
+  })
+}
+
+type NewUitvoeringsProject = Pick<
+  components["schemas"]["UitvoeringsProject"],
+  "naam" | "sanerings_adres_ids"
+>
+
+export function useCreateUitvoeringsproject(id: number) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (data: NewUitvoeringsProject) =>
+      fetchApi<components["schemas"]["UitvoeringsProjectDetail"]>(
+        `saneringsprojecten/${id}/uitvoeringsprojecten/`,
+        { method: "POST", data },
+      ),
+    onSuccess: (project) => {
+      queryClient.setQueryData(["uitvoeringsprojecten", project.id], project)
+      // The lists of uitvoeringsprojecten and their number, not the addresses.
+      return queryClient.invalidateQueries({
+        queryKey: ["saneringsprojecten"],
+        predicate: ({ queryKey }) => queryKey[2] !== "adressen",
+      })
+    },
   })
 }

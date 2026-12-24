@@ -1,0 +1,10 @@
+/* In line with the text next to it: as inline content it would leave some
+   room below it, for the descenders of a text. */
+.checkbox {
+  display: flex;
+}
+
+/* As narrow as the checkbox. */
+th:has(> .checkbox) {
+  width: 1%;
+}

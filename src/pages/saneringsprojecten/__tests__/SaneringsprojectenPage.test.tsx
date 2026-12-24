@@ -8,6 +8,7 @@ import {
   within,
 } from "@testing-library/react"
 import { createMemoryRouter, RouterProvider } from "react-router"
+import { ToastProvider } from "@/components/toasts/ToastProvider"
 import { routes } from "@/router/routes"
 import type { components } from "@/__generated__/apiSchema"
 
@@ -78,7 +79,9 @@ function renderPage(path = "/saneringsprojecten") {
 
   render(
     <QueryClientProvider client={client}>
-      <RouterProvider router={router} />
+      <ToastProvider>
+        <RouterProvider router={router} />
+      </ToastProvider>
     </QueryClientProvider>,
   )
 }
@@ -733,6 +736,28 @@ it("opens the uitvoeringsprojecten tab from its URL with pagination and shows an
   expect(fetchMock).toHaveBeenLastCalledWith(
     "https://api.example.test/api/v1/saneringsprojecten/1/uitvoeringsprojecten/?limit=20&offset=20",
     expect.anything(),
+  )
+})
+
+it("opens the page to create an uitvoeringsproject from its tab", async () => {
+  fetchMock
+    .mockResolvedValueOnce(Response.json(projectDetails))
+    .mockResolvedValueOnce(uitvoeringsProjectList([]))
+    .mockResolvedValueOnce(addressList([]))
+  renderPage("/saneringsprojecten/1?tab=uitvoeringsprojecten")
+
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Uitvoeringsproject aanmaken" }),
+  )
+
+  expect(
+    screen.getByRole("heading", {
+      name: "Uitvoeringsproject aanmaken",
+      level: 1,
+    }),
+  ).toBeTruthy()
+  expect(router.state.location.pathname).toBe(
+    "/saneringsprojecten/1/uitvoeringsprojecten/nieuw",
   )
 })
 

@@ -1,4 +1,11 @@
-import { Column, Heading, StandaloneLink } from "@amsterdam/design-system-react"
+import { useNavigate } from "react-router"
+import {
+  Button,
+  Column,
+  Heading,
+  Row,
+  StandaloneLink,
+} from "@amsterdam/design-system-react"
 import type { components } from "@/__generated__/apiSchema"
 import { useSaneringsprojectUitvoeringsprojecten } from "@/api/hooks"
 import { RouterLink } from "@/components/DefaultLayout/RouterLink"
@@ -36,16 +43,28 @@ const columns = [
 ]
 
 export function UitvoeringsProjectList({ projectId }: { projectId: number }) {
+  const navigate = useNavigate()
   const { page, pageLink } = useListParams("uitvoeringspagina")
   const query = useSaneringsprojectUitvoeringsprojecten(projectId, page)
 
   return (
     <Column gap="large">
-      <Heading level={2}>
-        {query.data
-          ? `Uitvoeringsprojecten (${query.data.count})`
-          : "Uitvoeringsprojecten"}
-      </Heading>
+      <Row align="between" alignVertical="center" wrap>
+        <Heading level={2}>
+          {query.data
+            ? `Uitvoeringsprojecten (${query.data.count})`
+            : "Uitvoeringsprojecten"}
+        </Heading>
+        <Button
+          onClick={() =>
+            navigate(
+              `/saneringsprojecten/${projectId}/uitvoeringsprojecten/nieuw`,
+            )
+          }
+        >
+          Uitvoeringsproject aanmaken
+        </Button>
+      </Row>
       <PaginatedTable
         name="Uitvoeringsprojecten"
         query={query}

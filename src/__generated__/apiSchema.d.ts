@@ -152,7 +152,8 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** @description Change the name and the addresses of an uitvoeringsproject. */
+        patch: operations["uitvoeringsprojecten_partial_update"];
         trace?: never;
     };
     "/api/v1/uitvoeringsprojecten/{id}/adressen/": {
@@ -303,6 +304,11 @@ export interface components {
             readonly suffix?: string | null;
             readonly suffix_letter?: string | null;
         };
+        PatchedUpdateUitvoeringsProject: {
+            naam?: string;
+            /** @description All addresses the uitvoeringsproject must have. Addresses that are not in the list are removed; addresses it already has keep their status. */
+            sanerings_adres_ids?: number[];
+        };
         ProjectAddress: {
             readonly id: number;
             /** @description Full address in PDOK notation, e.g. "Foppingadreef 26A-1, 1102CX Amsterdam". */
@@ -344,8 +350,20 @@ export interface components {
             naam: string;
             readonly num_adressen: number;
             readonly saneringsproject: number;
-            contactpersoon?: components["schemas"]["ContactPersoon"];
+            contactpersoon?: components["schemas"]["ContactPersoon"] | null;
             contactpersoon_id?: number;
+            /** @description Addresses of the parent saneringsproject to add on creation. */
+            sanerings_adres_ids?: number[];
+        };
+        /** @description One uitvoeringsproject, with the ids of all its addresses. */
+        UitvoeringsProjectDetail: {
+            readonly id: number;
+            naam: string;
+            readonly num_adressen: number;
+            readonly saneringsproject: number;
+            contactpersoon?: components["schemas"]["ContactPersoon"] | null;
+            contactpersoon_id?: number;
+            readonly sanerings_adres_ids: number[];
         };
     };
     responses: never;
@@ -615,7 +633,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UitvoeringsProject"];
+                    "application/json": components["schemas"]["UitvoeringsProjectDetail"];
                 };
             };
         };
@@ -694,7 +712,35 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UitvoeringsProject"];
+                    "application/json": components["schemas"]["UitvoeringsProjectDetail"];
+                };
+            };
+        };
+    };
+    uitvoeringsprojecten_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Uitvoeringsproject. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedUpdateUitvoeringsProject"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedUpdateUitvoeringsProject"];
+                "multipart/form-data": components["schemas"]["PatchedUpdateUitvoeringsProject"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UitvoeringsProjectDetail"];
                 };
             };
         };
