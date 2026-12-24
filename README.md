@@ -41,4 +41,5 @@ Start de frontend met `npm start`. De API-basis-URL komt uit `VITE_API_URL` in
 `.env.development` (`http://localhost:8080/api/v1/`, inclusief afsluitende slash).
 De browser benadert de backend rechtstreeks; de backend moet daarom CORS-verzoeken
 vanaf de frontend toestaan. Stel voor een productiebuild `VITE_API_URL` in op de
-API-basis-URL van die omgeving.
+API-basis-URL van die omgeving. `VITE_ENVIRONMENT_SHORT` (bijvoorbeeld `LOCAL` of
+`ACC`) staat achter de naam in de header; laat hem weg in productie.

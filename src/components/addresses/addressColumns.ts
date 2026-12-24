@@ -1,21 +1,9 @@
 import type { components } from "@/__generated__/apiSchema"
+import { formatStreetAndNumber } from "@/shared/formatStreetAndNumber"
 
 type Address = components["schemas"]["ProjectAddress"]
 
 const NOT_PROVIDED = "-"
-
-/** The street and house number in PDOK notation, e.g. "Foppingadreef 26A-1". */
-function formatStreetAndNumber({
-  street_name,
-  number,
-  suffix_letter,
-  suffix,
-}: Address) {
-  const houseNumber =
-    number !== null &&
-    `${number}${suffix_letter ?? ""}${suffix ? `-${suffix}` : ""}`
-  return [street_name, houseNumber].filter(Boolean).join(" ")
-}
 
 /** The columns of an address, for a table with rows that contain one. */
 export const addressColumns = <T>(getAddress: (row: T) => Address) => [

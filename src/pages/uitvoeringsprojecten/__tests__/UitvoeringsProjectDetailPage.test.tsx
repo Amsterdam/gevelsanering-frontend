@@ -126,7 +126,7 @@ it("opens an uitvoeringsproject from its list and paginates its addresses with t
   )
   expect(router.state.location.search).toBe("")
   const table = await screen.findByRole("table", {
-    name: "Uitvoeringsadressen (21)",
+    name: "Uitvoeringsadressen",
   })
   expect(
     screen.getByRole("heading", {
@@ -135,7 +135,7 @@ it("opens an uitvoeringsproject from its list and paginates its addresses with t
     }),
   ).toBeTruthy()
   expect(
-    within(table).getByRole("row", {
+    await within(table).findByRole("row", {
       name: "Dam 1 1012JS Amsterdam In uitvoering",
     }),
   ).toBeTruthy()
@@ -149,6 +149,9 @@ it("opens an uitvoeringsproject from its list and paginates its addresses with t
       .getAllByRole("columnheader")
       .map((cell) => cell.textContent),
   ).toEqual(["Straat", "Postcode", "Stad", "Status"])
+  expect(
+    screen.getByRole("heading", { name: "Uitvoeringsadressen (21)", level: 2 }),
+  ).toBeTruthy()
   expect(screen.queryByText("Saneringsstatus")).toBeNull()
   expect(fetchMock).toHaveBeenLastCalledWith(
     "https://api.example.test/api/v1/uitvoeringsprojecten/101/adressen/?limit=20&offset=0",
@@ -194,7 +197,6 @@ it("supports a direct detail URL and shows an empty state when there are no uitv
       "Geen uitvoeringsadressen gevonden in dit uitvoeringsproject.",
     ),
   ).toBeTruthy()
-  expect(screen.queryByRole("table")).toBeNull()
   expect(
     screen.queryByRole("navigation", { name: "Uitvoeringsadressen" }),
   ).toBeNull()
@@ -205,44 +207,34 @@ it("supports a direct detail URL and shows an empty state when there are no uitv
   )
 })
 
-it("only requests addresses after the uitvoeringsproject loads successfully on retry", async () => {
-  fetchMock
-    .mockResolvedValueOnce(new Response(null, { status: 500 }))
-    .mockResolvedValueOnce(Response.json(uitvoeringsProject))
-    .mockResolvedValueOnce(adresList([]))
+it("says that the uitvoeringsproject could not load, without requesting its addresses", async () => {
+  fetchMock.mockResolvedValueOnce(new Response(null, { status: 500 }))
   renderPage()
 
-  await screen.findByRole("alert")
   expect(
-    screen.getByRole("heading", { name: "Uitvoeringsproject ophalen mislukt" }),
+    await screen.findByText("Het uitvoeringsproject kon niet worden geladen."),
   ).toBeTruthy()
-  expect(fetchMock).toHaveBeenCalledTimes(1)
-  fireEvent.click(screen.getByRole("button", { name: "Opnieuw proberen" }))
-
-  await screen.findByText(
-    "Geen uitvoeringsadressen gevonden in dit uitvoeringsproject.",
-  )
   expect(screen.queryByRole("alert")).toBeNull()
+  expect(fetchMock).toHaveBeenCalledTimes(1)
 })
 
-it("shows an address loading error without hiding the project and allows retrying", async () => {
+it("keeps the project heading visible when loading addresses fails", async () => {
   fetchMock
     .mockResolvedValueOnce(Response.json(uitvoeringsProject))
     .mockRejectedValueOnce(new TypeError("Failed to fetch"))
-    .mockResolvedValueOnce(adresList([uitvoeringsAdres(1, 1, "Gepland")]))
   renderPage()
 
-  await screen.findByRole("alert")
-  expect(screen.getAllByRole("alert")).toHaveLength(1)
+  expect(
+    await screen.findByText(
+      "De uitvoeringsadressen konden niet worden geladen.",
+    ),
+  ).toBeTruthy()
   expect(
     screen.getByRole("heading", {
       name: "Uitvoeringsproject Uitvoering Centrum",
       level: 1,
     }),
   ).toBeTruthy()
-  fireEvent.click(screen.getByRole("button", { name: "Opnieuw proberen" }))
-
-  expect(await screen.findByText("Dam 1")).toBeTruthy()
   expect(screen.queryByRole("alert")).toBeNull()
 })
 

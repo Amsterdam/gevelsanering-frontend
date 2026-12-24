@@ -1,20 +1,9 @@
-import {
-  Alert,
-  Button,
-  Column,
-  Heading,
-  Pagination,
-  Paragraph,
-  Row,
-  StandaloneLink,
-} from "@amsterdam/design-system-react"
+import { Column, Heading, StandaloneLink } from "@amsterdam/design-system-react"
 import type { components } from "@/__generated__/apiSchema"
-import {
-  PROJECTS_PAGE_SIZE,
-  useSaneringsprojectUitvoeringsprojecten,
-} from "@/api/hooks"
+import { useSaneringsprojectUitvoeringsprojecten } from "@/api/hooks"
 import { RouterLink } from "@/components/DefaultLayout/RouterLink"
-import { Table } from "@/components/Table/Table"
+import { PaginatedTable } from "@/components/PaginatedTable/PaginatedTable"
+import { PROJECTS_PAGE_SIZE } from "@/config/pagination"
 import { useListParams } from "@/hooks/useListParams"
 
 type UitvoeringsProject = components["schemas"]["UitvoeringsProject"]
@@ -48,60 +37,24 @@ const columns = [
 
 export function UitvoeringsProjectList({ projectId }: { projectId: number }) {
   const { page, pageLink } = useListParams("uitvoeringspagina")
-  const { data, isPending, isPlaceholderData, isError, refetch } =
-    useSaneringsprojectUitvoeringsprojecten(projectId, page)
-  const isLoading = isPending || isPlaceholderData
+  const query = useSaneringsprojectUitvoeringsprojecten(projectId, page)
 
   return (
     <Column gap="large">
       <Heading level={2}>
-        {data ? `Uitvoeringsprojecten (${data.count})` : "Uitvoeringsprojecten"}
+        {query.data
+          ? `Uitvoeringsprojecten (${query.data.count})`
+          : "Uitvoeringsprojecten"}
       </Heading>
-      {isError ? (
-        <Alert
-          heading="Uitvoeringsprojecten ophalen mislukt"
-          headingLevel={3}
-          severity="error"
-          role="alert"
-        >
-          <Column>
-            <Paragraph>
-              De uitvoeringsprojecten konden niet worden opgehaald. Probeer het
-              opnieuw.
-            </Paragraph>
-            <Button onClick={() => void refetch()}>Opnieuw proberen</Button>
-          </Column>
-        </Alert>
-      ) : (
-        <>
-          {isLoading && (
-            <p className="ams-visually-hidden" role="status">
-              Uitvoeringsprojecten laden...
-            </p>
-          )}
-          <Table
-            caption="Uitvoeringsprojecten"
-            hideCaption
-            fullWidth
-            columns={columns}
-            data={data?.results ?? []}
-            loading={isLoading}
-            numLoadingRows={data?.results.length || 5}
-            emptyPlaceholder="Geen uitvoeringsprojecten gevonden in dit saneringsproject."
-          />
-          {data && data.count > PROJECTS_PAGE_SIZE && (
-            <Row align="center">
-              <Pagination
-                accessibleName="Uitvoeringsprojecten"
-                page={page}
-                totalPages={Math.ceil(data.count / PROJECTS_PAGE_SIZE)}
-                linkComponent={RouterLink}
-                linkTemplate={pageLink}
-              />
-            </Row>
-          )}
-        </>
-      )}
+      <PaginatedTable
+        name="Uitvoeringsprojecten"
+        query={query}
+        page={page}
+        pageSize={PROJECTS_PAGE_SIZE}
+        pageLink={pageLink}
+        columns={columns}
+        emptyPlaceholder="Geen uitvoeringsprojecten gevonden in dit saneringsproject."
+      />
     </Column>
   )
 }

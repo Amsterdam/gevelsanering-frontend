@@ -1,11 +1,7 @@
 import {
-  Alert,
   Button,
   Column,
   Grid,
-  Pagination,
-  Paragraph,
-  Row,
   StandaloneLink,
 } from "@amsterdam/design-system-react"
 import { CloseIcon } from "@amsterdam/design-system-react-icons"
@@ -16,7 +12,7 @@ import { SearchFilter } from "@/components/filters/SearchFilter"
 import { SelectFilter } from "@/components/filters/SelectFilter"
 import filterStyles from "@/components/filters/filters.module.css"
 import { PageHeading } from "@/components/PageHeading/PageHeading"
-import { Table } from "@/components/Table/Table"
+import { PaginatedTable } from "@/components/PaginatedTable/PaginatedTable"
 import { pageSizeOptions, useListParams } from "@/hooks/useListParams"
 import type { components } from "@/__generated__/apiSchema"
 
@@ -58,15 +54,15 @@ export default function SaneringsprojectenPage() {
   const { page, pageSize, getFilter, setFilters, setPageSize, pageLink } =
     useListParams()
   const name = getFilter("zoekterm")
-  const { data, isPending, isPlaceholderData, isError, refetch } =
-    useSaneringsprojecten(name, page, pageSize)
-  const isLoading = isPending || isPlaceholderData
+  const query = useSaneringsprojecten(name, page, pageSize)
 
   return (
     <DefaultLayout>
       <PageHeading
         title={
-          data ? `Saneringsprojecten (${data.count})` : "Saneringsprojecten"
+          query.data
+            ? `Saneringsprojecten (${query.data.count})`
+            : "Saneringsprojecten"
         }
       />
       <Grid.Cell span="all">
@@ -94,56 +90,19 @@ export default function SaneringsprojectenPage() {
               </Button>
             )}
           </div>
-          {isError ? (
-            <Alert
-              heading="Saneringsprojecten ophalen mislukt"
-              headingLevel={2}
-              severity="error"
-              role="alert"
-            >
-              <Column>
-                <Paragraph>
-                  De saneringsprojecten konden niet worden opgehaald. Probeer
-                  het opnieuw.
-                </Paragraph>
-                <Button onClick={() => void refetch()}>Opnieuw proberen</Button>
-              </Column>
-            </Alert>
-          ) : (
-            <>
-              {isLoading && (
-                <p className="ams-visually-hidden" role="status">
-                  Saneringsprojecten laden...
-                </p>
-              )}
-              <Table
-                caption="Saneringsprojecten"
-                hideCaption
-                fullWidth
-                columns={columns}
-                data={data?.results ?? []}
-                loading={isLoading}
-                // As many as the page before had, so the table keeps its height.
-                numLoadingRows={data?.results.length || 5}
-                emptyPlaceholder={
-                  name
-                    ? "Er zijn geen saneringsprojecten gevonden voor de gekozen filters."
-                    : "Er zijn nog geen saneringsprojecten."
-                }
-              />
-              {data && data.count > pageSize && (
-                <Row align="center">
-                  <Pagination
-                    accessibleName="Saneringsprojecten"
-                    page={page}
-                    totalPages={Math.ceil(data.count / pageSize)}
-                    linkComponent={RouterLink}
-                    linkTemplate={pageLink}
-                  />
-                </Row>
-              )}
-            </>
-          )}
+          <PaginatedTable
+            name="Saneringsprojecten"
+            query={query}
+            page={page}
+            pageSize={pageSize}
+            pageLink={pageLink}
+            columns={columns}
+            emptyPlaceholder={
+              name
+                ? "Er zijn geen saneringsprojecten gevonden voor de gekozen filters."
+                : "Er zijn nog geen saneringsprojecten."
+            }
+          />
         </Column>
       </Grid.Cell>
     </DefaultLayout>

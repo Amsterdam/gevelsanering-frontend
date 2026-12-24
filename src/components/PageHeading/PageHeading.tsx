@@ -7,8 +7,6 @@ type Props = {
   title?: string
   /** ...or a heading with more than a title (an icon, badges). */
   children?: ReactNode
-  /** For a page with its own navigation (e.g. tabs), where the path adds nothing. */
-  hideBreadcrumbs?: boolean
 }
 
 /**
@@ -17,14 +15,10 @@ type Props = {
  * of the Grid would come between them. Every page in a DefaultLayout starts
  * with one.
  */
-export function PageHeading({
-  title,
-  children,
-  hideBreadcrumbs = false,
-}: Props) {
+export function PageHeading({ title, children }: Props) {
   return (
     <Grid.Cell span="all" appearance="transparent">
-      {!hideBreadcrumbs && <Breadcrumbs />}
+      <Breadcrumbs />
       {title !== undefined && <Heading level={1}>{title}</Heading>}
       {children}
     </Grid.Cell>

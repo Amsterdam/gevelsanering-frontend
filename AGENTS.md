@@ -15,10 +15,13 @@ Dezelfde stack als `zaken-frontend`: Vite, TypeScript, React 19, Amsterdam Desig
 
 ## Structuur
 
-- `src/api`: de hooks voor de API (TanStack Query), de query keys en `useApiFetch`.
+De app is in opbouw. Een aantal onderdelen hieronder bestaat nog niet en komt nog, onder andere `FormPage`, `FormDialog`, `RequirePermissions`, `useApiFetch`, de query keys, `mapErrorsToAlert`, `src/types` en de Hulp-pagina. Heb je er een nodig, neem dan `zaken-frontend` als voorbeeld.
+
+- `src/api`: de hooks voor de API (TanStack Query) per onderwerp in `src/api/hooks` (importeer ze uit `@/api/hooks`), de query keys en `useApiFetch`.
 - `src/components`: gedeelde componenten (mappen met een hoofdletter, zoals `Table`, `FormPage`, `FormDialog`, `DefaultLayout`) en de componenten van één onderdeel van de app (mappen met een kleine letter, zoals `case`, `cases`, `addresses`, `tasks`).
 - `src/pages`: de pagina's, per onderdeel van de app.
 - `src/router`: de routes (`routes.tsx`), de rechten per route (`RequirePermissions`) en de titel van het tabblad. Een paginatest importeert `@/router/routes`: de routes geven hun titels door aan de breadcrumbs en de titel van het tabblad (`setRoutes` in `routeTitles.ts`). Importeer `routes.tsx` niet vanuit iets wat een pagina gebruikt: die kring laat Vite bij elke wijziging de hele pagina verversen.
+- Tests staan in een map `__tests__` naast de code die ze testen.
 - `src/config`, `src/hooks`, `src/shared`, `src/styles`, `src/types`: instellingen, gedeelde hooks, functies en constanten zonder React, globale stijlen en eigen types.
 
 ## Regels
@@ -30,7 +33,7 @@ Dezelfde stack als `zaken-frontend`: Vite, TypeScript, React 19, Amsterdam Desig
 
 ### Afspraken over de interface
 
-- **Meldingen:** een ADS-`Alert` is voor fouten en informatie; een geslaagde actie geeft een toast (`src/components/toasts`). Toon één melding per fout, niet een toast én een melding op de pagina.
+- **Meldingen:** een geslaagde actie en een mislukt request geven een toast (`src/components/toasts`); voor een mislukt request gebeurt dat vanzelf in `src/api/queryClient.ts`. Op de pagina staat dan alleen een gewone regel tekst op de plek van de gegevens, zodat het niet lijkt alsof er niets is. Een ADS-`Alert` is voor informatie en voor fouten in een formulier. Toont een pagina een fout zelf in een `Alert`, zet de toast dan uit met `meta: { globalErrorToast: false }`.
 - **Tabellen:** gebruik het gedeelde `Table`. Rijen zijn niet klikbaar: de laatste kolom heeft een link "Zaakdetails" (ADS `StandaloneLink`) met een uniek `aria-label`. Sorteren gaat via een apart veld "Sorteren op", niet via de kolomkop.
 - **Filters:** staan boven de tabel (`src/components/filters`) en in de URL, met Nederlandse namen voor parameters en waarden. Vaste namen: `zoekterm` voor de zoekbalk (ook als de API het anders noemt), `pagina`, `perPagina` en `tab` voor het actieve tabblad.
 - **Formulieren:** slaan direct op, zonder bevestigingsscherm. Een pagina gebruikt `FormPage` (bij een zaak `case/CaseFormPage`), een venster `FormDialog`.

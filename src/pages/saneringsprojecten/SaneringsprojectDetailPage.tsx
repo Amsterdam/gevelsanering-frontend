@@ -1,8 +1,6 @@
 import { Fragment } from "react"
 import { useParams, useSearchParams } from "react-router"
 import {
-  Alert,
-  Button,
   Column,
   DescriptionList,
   Grid,
@@ -20,6 +18,7 @@ import { PageHeading } from "@/components/PageHeading/PageHeading"
 import { ProjectAddresses } from "@/components/saneringsprojecten/ProjectAddresses"
 import { UitvoeringsProjectList } from "@/components/saneringsprojecten/UitvoeringsProjectList"
 import NotFoundPage from "@/pages/errors/NotFoundPage"
+import { parseId } from "@/shared/parseId"
 
 type Project = components["schemas"]["SaneringsProject"]
 
@@ -90,7 +89,7 @@ function LoadingTab() {
  */
 function ProjectDetails({ id }: { id: number }) {
   const [searchParams] = useSearchParams()
-  const { data, isError, refetch } = useSaneringsproject(id)
+  const { data, isError } = useSaneringsproject(id)
   const activeTab =
     tabs.find((tab) => tab.id === searchParams.get(TAB_PARAM)) ?? tabs[0]
 
@@ -118,19 +117,7 @@ function ProjectDetails({ id }: { id: number }) {
       <PageHeading title={data?.naam ?? "Projectdetails"} />
       {isError ? (
         <Grid.Cell span="all">
-          <Alert
-            heading="Project ophalen mislukt"
-            headingLevel={2}
-            severity="error"
-            role="alert"
-          >
-            <Column>
-              <Paragraph>
-                Het project kon niet worden opgehaald. Probeer het opnieuw.
-              </Paragraph>
-              <Button onClick={() => void refetch()}>Opnieuw proberen</Button>
-            </Column>
-          </Alert>
+          <Paragraph>Het project kon niet worden geladen.</Paragraph>
         </Grid.Cell>
       ) : (
         <>
@@ -161,10 +148,8 @@ function ProjectDetails({ id }: { id: number }) {
 
 export default function SaneringsprojectDetailPage() {
   const { id } = useParams()
-  const projectId = Number(id)
-  if (!id || !/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(projectId)) {
-    return <NotFoundPage />
-  }
+  const projectId = parseId(id)
+  if (projectId === undefined) return <NotFoundPage />
 
   return <ProjectDetails id={projectId} />
 }

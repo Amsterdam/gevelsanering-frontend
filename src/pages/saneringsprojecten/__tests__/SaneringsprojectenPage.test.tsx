@@ -5,7 +5,6 @@ import {
   fireEvent,
   render,
   screen,
-  waitFor,
   within,
 } from "@testing-library/react"
 import { createMemoryRouter, RouterProvider } from "react-router"
@@ -259,24 +258,23 @@ it("shows an empty state when no projects match the name", async () => {
   ).toBeNull()
 })
 
-it.each(["http", "network"])(
-  "shows a single error and allows retrying after a %s failure",
-  async (failure) => {
-    if (failure === "http") {
-      fetchMock.mockResolvedValueOnce(new Response(null, { status: 500 }))
-    } else {
-      fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"))
-    }
-    fetchMock.mockResolvedValue(projectList([projectDetails]))
+it.each([
+  ["http", () => Promise.resolve(new Response(null, { status: 500 }))],
+  ["network", () => Promise.reject(new TypeError("Failed to fetch"))],
+])(
+  "says in the table that the projects could not load after a %s failure",
+  async (_failure, response) => {
+    fetchMock.mockImplementationOnce(response)
     renderPage()
 
-    await screen.findByRole("alert")
-    expect(screen.getAllByRole("alert")).toHaveLength(1)
+    expect(
+      await screen.findByText(
+        "De saneringsprojecten konden niet worden geladen.",
+      ),
+    ).toBeTruthy()
     expect(screen.queryByText(/geen saneringsprojecten/)).toBeNull()
-    fireEvent.click(screen.getByRole("button", { name: "Opnieuw proberen" }))
-
-    expect(await screen.findByText("Centrum")).toBeTruthy()
-    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull())
+    // The error itself is a toast (see queryClient).
+    expect(screen.queryByRole("alert")).toBeNull()
   },
 )
 
@@ -425,51 +423,33 @@ it("supports a direct detail URL without a contact person or addresses", async (
   expect(screen.getByText("Geen contactpersoon opgegeven.")).toBeTruthy()
 })
 
-it("keeps the project heading visible when loading addresses fails and allows retrying", async () => {
+it("keeps the project heading visible when loading addresses fails", async () => {
   fetchMock
     .mockResolvedValueOnce(Response.json(projectDetails))
     .mockRejectedValueOnce(new TypeError("Failed to fetch"))
-    .mockResolvedValueOnce(addressList([projectAddress(1, 1, "Nieuw")]))
   renderPage("/saneringsprojecten/1?tab=adressen")
 
-  await screen.findByRole("alert")
+  expect(
+    await screen.findByText("De adressen konden niet worden geladen."),
+  ).toBeTruthy()
   expect(
     screen.getByRole("heading", { name: "Centrum", level: 1 }),
   ).toBeTruthy()
   expect(
-    screen.getByRole("heading", { name: "Adressen ophalen mislukt" }),
-  ).toBeTruthy()
-  expect(screen.getAllByRole("alert")).toHaveLength(1)
-  expect(
     screen.queryByText("Geen adressen gevonden in dit project."),
   ).toBeNull()
-  fireEvent.click(screen.getByRole("button", { name: "Opnieuw proberen" }))
-
-  expect(await screen.findByText("Dam 1")).toBeTruthy()
   expect(screen.queryByRole("alert")).toBeNull()
 })
 
-it("reports project loading errors and only requests uitvoeringsprojecten after a successful retry", async () => {
-  fetchMock
-    .mockResolvedValueOnce(new Response(null, { status: 500 }))
-    .mockResolvedValueOnce(Response.json(projectDetails))
-    .mockResolvedValueOnce(uitvoeringsProjectList([]))
+it("says that the project could not load, without requesting its lists", async () => {
+  fetchMock.mockResolvedValueOnce(new Response(null, { status: 500 }))
   renderPage("/saneringsprojecten/1?tab=uitvoeringsprojecten")
 
-  await screen.findByRole("alert")
   expect(
-    screen.getByRole("heading", { name: "Project ophalen mislukt" }),
+    await screen.findByText("Het project kon niet worden geladen."),
   ).toBeTruthy()
-  expect(fetchMock).toHaveBeenCalledTimes(1)
-  fireEvent.click(screen.getByRole("button", { name: "Opnieuw proberen" }))
-
-  expect(
-    await screen.findByRole("heading", { name: "Centrum", level: 1 }),
-  ).toBeTruthy()
-  await screen.findByText(
-    "Geen uitvoeringsprojecten gevonden in dit saneringsproject.",
-  )
   expect(screen.queryByRole("alert")).toBeNull()
+  expect(fetchMock).toHaveBeenCalledTimes(1)
 })
 
 it.each(["ongeldig", "0"])(
@@ -756,36 +736,19 @@ it("opens the uitvoeringsprojecten tab from its URL with pagination and shows an
   )
 })
 
-it("shows an uitvoeringsproject loading error and allows retrying within the tab", async () => {
+it("keeps the project heading visible when loading uitvoeringsprojecten fails", async () => {
   fetchMock
     .mockResolvedValueOnce(Response.json(projectDetails))
     .mockResolvedValueOnce(new Response(null, { status: 500 }))
-    .mockResolvedValueOnce(
-      uitvoeringsProjectList([
-        {
-          id: 101,
-          naam: "Uitvoering Centrum",
-          num_adressen: 12,
-          saneringsproject: 1,
-        },
-      ]),
-    )
   renderPage("/saneringsprojecten/1?tab=uitvoeringsprojecten")
 
-  await screen.findByRole("alert")
   expect(
-    screen.getByRole("heading", {
-      name: "Uitvoeringsprojecten ophalen mislukt",
-    }),
+    await screen.findByText(
+      "De uitvoeringsprojecten konden niet worden geladen.",
+    ),
   ).toBeTruthy()
-  expect(screen.getAllByRole("alert")).toHaveLength(1)
   expect(
     screen.getByRole("heading", { name: "Centrum", level: 1 }),
-  ).toBeTruthy()
-  fireEvent.click(screen.getByRole("button", { name: "Opnieuw proberen" }))
-
-  expect(
-    await screen.findByRole("table", { name: "Uitvoeringsprojecten" }),
   ).toBeTruthy()
   expect(screen.queryByRole("alert")).toBeNull()
 })

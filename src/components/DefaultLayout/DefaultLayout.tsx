@@ -59,7 +59,7 @@ export function DefaultLayout({ children }: Props) {
       <SkipLink href="#main">Direct naar: inhoud</SkipLink>
       <Page withMenu>
         <PageHeader
-          brandName={APP_TITLE}
+          brandName={`${APP_TITLE} ${import.meta.env.VITE_ENVIRONMENT_SHORT ?? ""}`.trim()}
           logoLink="/"
           logoLinkComponent={RouterLink}
           noMenuButtonOnWideWindow

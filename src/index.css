@@ -4,6 +4,7 @@
 @import "@amsterdam/design-system-tokens/dist/index.css";
 @import "@amsterdam/design-system-tokens/dist/compact.css";
 @import "./styles/design-system-overrides.css";
+@import "./styles/animations.css";
 
 /* The page itself: no margin around it, and the font and line height for the
    few texts outside the components of the design system. */
