@@ -24,8 +24,9 @@ const uitvoeringsProject = {
 
 const uitvoeringsAdres = (
   id: number,
-  fullAddress: string,
+  number: number,
   status: string,
+  address: Partial<components["schemas"]["ProjectAddress"]> = {},
 ): components["schemas"]["UitvoeringsAdres"] => ({
   id,
   uitvoerings_project: 101,
@@ -36,16 +37,17 @@ const uitvoeringsAdres = (
     status: "Saneringsstatus",
     adres: {
       id,
-      full_address: fullAddress,
+      full_address: `Dam ${number}, 1012JS Amsterdam`,
       bag_id: String(id),
-      street_name: null,
-      number: null,
+      street_name: "Dam",
+      number,
       suffix_letter: null,
       suffix: null,
-      postal_code: null,
-      city: null,
+      postal_code: "1012JS",
+      city: "Amsterdam",
       lat: null,
       lng: null,
+      ...address,
     },
   },
 })
@@ -96,15 +98,15 @@ it("opens an uitvoeringsproject from its list and paginates its addresses with t
         return url.searchParams.get("offset") === "0"
           ? adresList(
               [
-                uitvoeringsAdres(1, "Dam 1, 1012JS Amsterdam", "In uitvoering"),
-                uitvoeringsAdres(2, "Dam 2, 1012JS Amsterdam", "Gepland"),
+                uitvoeringsAdres(1, 1, "In uitvoering"),
+                uitvoeringsAdres(2, 2, "Gepland", {
+                  suffix_letter: "A",
+                  suffix: "1",
+                }),
               ],
               21,
             )
-          : adresList(
-              [uitvoeringsAdres(21, "Dam 21, 1012JS Amsterdam", "Afgerond")],
-              21,
-            )
+          : adresList([uitvoeringsAdres(21, 21, "Afgerond")], 21)
       default:
         throw new Error(`Unexpected request: ${url}`)
     }
@@ -134,18 +136,23 @@ it("opens an uitvoeringsproject from its list and paginates its addresses with t
   ).toBeTruthy()
   expect(
     within(table).getByRole("row", {
-      name: "Dam 1, 1012JS Amsterdam In uitvoering",
+      name: "Dam 1 1012JS Amsterdam In uitvoering",
     }),
   ).toBeTruthy()
   expect(
     within(table).getByRole("row", {
-      name: "Dam 2, 1012JS Amsterdam Gepland",
+      name: "Dam 2A-1 1012JS Amsterdam Gepland",
     }),
   ).toBeTruthy()
+  expect(
+    within(table)
+      .getAllByRole("columnheader")
+      .map((cell) => cell.textContent),
+  ).toEqual(["Straat", "Postcode", "Stad", "Status"])
   expect(screen.queryByText("Saneringsstatus")).toBeNull()
   expect(fetchMock).toHaveBeenLastCalledWith(
     "https://api.example.test/api/v1/uitvoeringsprojecten/101/adressen/?limit=20&offset=0",
-    expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    expect.not.objectContaining({ signal: expect.anything() }),
   )
 
   fireEvent.click(
@@ -153,9 +160,9 @@ it("opens an uitvoeringsproject from its list and paginates its addresses with t
       screen.getByRole("navigation", { name: "Uitvoeringsadressen" }),
     ).getByRole("link", { name: "Volgende pagina" }),
   )
-  expect(await screen.findByText("Dam 21, 1012JS Amsterdam")).toBeTruthy()
+  expect(await screen.findByText("Dam 21")).toBeTruthy()
   expect(screen.getByText("Afgerond")).toBeTruthy()
-  expect(screen.queryByText("Dam 1, 1012JS Amsterdam")).toBeNull()
+  expect(screen.queryByText("Dam 1")).toBeNull()
   expect(router.state.location.search).toBe("?pagina=2")
   expect(fetchMock).toHaveBeenLastCalledWith(
     "https://api.example.test/api/v1/uitvoeringsprojecten/101/adressen/?limit=20&offset=20",
@@ -163,7 +170,7 @@ it("opens an uitvoeringsproject from its list and paginates its addresses with t
   )
 
   await act(() => router.navigate(-1))
-  await screen.findByText("Dam 1, 1012JS Amsterdam")
+  await screen.findByText("Dam 1")
   await act(() => router.navigate(-1))
   await screen.findByRole("link", {
     name: "Projectdetails van Uitvoering Centrum (uitvoeringsproject 101)",
@@ -222,9 +229,7 @@ it("shows an address loading error without hiding the project and allows retryin
   fetchMock
     .mockResolvedValueOnce(Response.json(uitvoeringsProject))
     .mockRejectedValueOnce(new TypeError("Failed to fetch"))
-    .mockResolvedValueOnce(
-      adresList([uitvoeringsAdres(1, "Dam 1, 1012JS Amsterdam", "Gepland")]),
-    )
+    .mockResolvedValueOnce(adresList([uitvoeringsAdres(1, 1, "Gepland")]))
   renderPage()
 
   await screen.findByRole("alert")
@@ -237,7 +242,7 @@ it("shows an address loading error without hiding the project and allows retryin
   ).toBeTruthy()
   fireEvent.click(screen.getByRole("button", { name: "Opnieuw proberen" }))
 
-  expect(await screen.findByText("Dam 1, 1012JS Amsterdam")).toBeTruthy()
+  expect(await screen.findByText("Dam 1")).toBeTruthy()
   expect(screen.queryByRole("alert")).toBeNull()
 })
 

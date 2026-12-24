@@ -21,9 +21,12 @@ type UitvoeringsAdresList =
 
 export const PROJECTS_PAGE_SIZE = 20
 
-async function fetchApi<T>(path: string, signal: AbortSignal): Promise<T> {
+/**
+ * Without the `signal` of TanStack Query: that cancels requests when a component
+ * unmounts, which StrictMode does on every mount during development.
+ */
+async function fetchApi<T>(path: string): Promise<T> {
   const response = await fetch(`${import.meta.env.VITE_API_URL}${path}`, {
-    signal,
     headers: { Accept: "application/json" },
   })
   if (!response.ok) {
@@ -46,14 +49,14 @@ export function useSaneringsprojecten(
 
   return useQuery({
     queryKey: ["saneringsprojecten", parameters],
-    queryFn: ({ signal }) => {
+    queryFn: () => {
       const search = new URLSearchParams({
         limit: String(parameters.limit),
         offset: String(parameters.offset),
       })
       if (parameters.naam) search.set("naam", parameters.naam)
 
-      return fetchApi<ProjectList>(`saneringsprojecten/?${search}`, signal)
+      return fetchApi<ProjectList>(`saneringsprojecten/?${search}`)
     },
     // The count and the pagination stay while the next page or filter loads.
     placeholderData: keepPreviousData,
@@ -63,8 +66,7 @@ export function useSaneringsprojecten(
 export function useSaneringsproject(id: number) {
   return useQuery({
     queryKey: ["saneringsprojecten", id],
-    queryFn: ({ signal }) =>
-      fetchApi<Project>(`saneringsprojecten/${id}/`, signal),
+    queryFn: () => fetchApi<Project>(`saneringsprojecten/${id}/`),
   })
 }
 
@@ -82,7 +84,7 @@ export function useSaneringsprojectAdressen(
 
   return useQuery({
     queryKey: ["saneringsprojecten", id, "adressen", parameters],
-    queryFn: ({ signal }) => {
+    queryFn: () => {
       const search = new URLSearchParams({
         limit: String(parameters.limit),
         offset: String(parameters.offset),
@@ -90,7 +92,6 @@ export function useSaneringsprojectAdressen(
       if (parameters.zoek) search.set("zoek", parameters.zoek)
       return fetchApi<ProjectAddressList>(
         `saneringsprojecten/${id}/adressen/?${search}`,
-        signal,
       )
     },
     placeholderData: keepPreviousData,
@@ -110,14 +111,13 @@ export function useSaneringsprojectUitvoeringsprojecten(
 
   return useQuery({
     queryKey: ["saneringsprojecten", id, "uitvoeringsprojecten", parameters],
-    queryFn: ({ signal }) => {
+    queryFn: () => {
       const search = new URLSearchParams({
         limit: String(parameters.limit),
         offset: String(parameters.offset),
       })
       return fetchApi<UitvoeringsProjectList>(
         `saneringsprojecten/${id}/uitvoeringsprojecten/?${search}`,
-        signal,
       )
     },
     placeholderData: keepPreviousData,
@@ -127,8 +127,7 @@ export function useSaneringsprojectUitvoeringsprojecten(
 export function useUitvoeringsProject(id: number) {
   return useQuery({
     queryKey: ["uitvoeringsprojecten", id],
-    queryFn: ({ signal }) =>
-      fetchApi<UitvoeringsProject>(`uitvoeringsprojecten/${id}/`, signal),
+    queryFn: () => fetchApi<UitvoeringsProject>(`uitvoeringsprojecten/${id}/`),
   })
 }
 
@@ -142,14 +141,13 @@ export function useUitvoeringsProjectAdressen(id: number, pagina: number) {
 
   return useQuery({
     queryKey: ["uitvoeringsprojecten", id, "adressen", parameters],
-    queryFn: ({ signal }) => {
+    queryFn: () => {
       const search = new URLSearchParams({
         limit: String(parameters.limit),
         offset: String(parameters.offset),
       })
       return fetchApi<UitvoeringsAdresList>(
         `uitvoeringsprojecten/${id}/adressen/?${search}`,
-        signal,
       )
     },
   })

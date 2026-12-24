@@ -113,7 +113,7 @@ it("shows project names and address counts, including zero, without contact pers
   ).toBeTruthy()
   expect(fetchMock).toHaveBeenCalledWith(
     "https://api.example.test/api/v1/saneringsprojecten/?limit=25&offset=0",
-    expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    expect.not.objectContaining({ signal: expect.anything() }),
   )
 
   resolveResponse(
@@ -338,17 +338,6 @@ it("opens project details with contact information and paginated address statuse
   expect(
     await screen.findByRole("heading", { name: "Centrum", level: 1 }),
   ).toBeTruthy()
-  expect(screen.getByText("Voornaam").nextElementSibling?.textContent).toBe(
-    "Anna",
-  )
-  expect(screen.getByText("Achternaam").nextElementSibling?.textContent).toBe(
-    "de Vries",
-  )
-  expect(screen.getByText("Projectleider")).toBeTruthy()
-  expect(screen.getByText("anna@example.nl")).toBeTruthy()
-  expect(screen.getByText("0201234567")).toBeTruthy()
-
-  fireEvent.click(screen.getByRole("link", { name: "Adressen" }))
   const table = await screen.findByRole("table", { name: "Adressen" })
   expect(
     await within(table).findByRole("row", {
@@ -374,19 +363,31 @@ it("opens project details with contact information and paginated address statuse
 
   expect(await screen.findByText("Dam 26")).toBeTruthy()
   expect(screen.getByText("Afgerond")).toBeTruthy()
-  expect(screen.queryByText("de Vries")).toBeNull()
   expect(screen.queryByText("Dam 1")).toBeNull()
   expect(router.state.location.pathname).toBe("/saneringsprojecten/1")
-  expect(router.state.location.search).toBe("?tab=adressen&pagina=2")
+  expect(router.state.location.search).toBe("?pagina=2")
   expect(fetchMock).toHaveBeenLastCalledWith(
     "https://api.example.test/api/v1/saneringsprojecten/1/adressen/?limit=25&offset=25",
-    expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    expect.not.objectContaining({ signal: expect.anything() }),
   )
 
   await act(() => router.navigate(-1))
   await screen.findByText("Dam 1")
+  fireEvent.click(screen.getByRole("link", { name: "Contactpersoon" }))
+  expect(router.state.location.search).toBe("?tab=contactpersoon")
+  expect(screen.getByText("Voornaam").nextElementSibling?.textContent).toBe(
+    "Anna",
+  )
+  expect(screen.getByText("Achternaam").nextElementSibling?.textContent).toBe(
+    "de Vries",
+  )
+  expect(screen.getByText("Projectleider")).toBeTruthy()
+  expect(screen.getByText("anna@example.nl")).toBeTruthy()
+  expect(screen.getByText("0201234567")).toBeTruthy()
+  expect(screen.queryByText("Dam 1")).toBeNull()
+
   await act(() => router.navigate(-1))
-  await screen.findByText("de Vries")
+  await screen.findByText("Dam 1")
   await act(() => router.navigate(-1))
   await screen.findByRole("heading", { name: "Saneringsprojecten (2)" })
   expect(router.state.location.search).toBe("?zoekterm=Centrum")
@@ -405,8 +406,6 @@ it("supports a direct detail URL without a contact person or addresses", async (
     .mockResolvedValueOnce(addressList([]))
   renderPage("/saneringsprojecten/9")
 
-  expect(await screen.findByText("Geen contactpersoon opgegeven.")).toBeTruthy()
-  fireEvent.click(screen.getByRole("link", { name: "Adressen" }))
   expect(
     await screen.findByText("Geen adressen gevonden in dit project."),
   ).toBeTruthy()
@@ -421,6 +420,9 @@ it("supports a direct detail URL without a contact person or addresses", async (
     "https://api.example.test/api/v1/saneringsprojecten/9/adressen/?limit=25&offset=0",
     expect.anything(),
   )
+
+  fireEvent.click(screen.getByRole("link", { name: "Contactpersoon" }))
+  expect(screen.getByText("Geen contactpersoon opgegeven.")).toBeTruthy()
 })
 
 it("keeps the project heading visible when loading addresses fails and allows retrying", async () => {
@@ -591,7 +593,7 @@ it("keeps the address search available when no addresses match", async () => {
   expect(addressSearchField()).toHaveProperty("value", "Onbekend")
 })
 
-it("shows contact information on the first tab and loads each list only on its own tab", async () => {
+it("opens on the addresses and loads each list only on its own tab", async () => {
   fetchMock.mockImplementation(async (input) => {
     const url = new URL(String(input))
     switch (url.pathname) {
@@ -639,21 +641,20 @@ it("shows contact information on the first tab and loads each list only on its o
   })
   renderPage("/saneringsprojecten/1?zoekterm=Dam&pagina=3")
 
-  await screen.findByText("de Vries")
-  expect(
-    screen
-      .getByRole("link", { name: "Contactpersoon" })
-      .getAttribute("aria-current"),
-  ).toBe("page")
-  expect(
-    within(
-      screen.getByRole("navigation", { name: "Onderdelen van dit project" }),
-    ).getAllByRole("link"),
-  ).toHaveLength(3)
-  expect(screen.getByRole("link", { name: "Adressen" })).toBeTruthy()
+  await screen.findByText("Geen adressen gevonden met deze filters.")
+  const tabLinks = within(
+    screen.getByRole("navigation", { name: "Onderdelen van dit project" }),
+  ).getAllByRole("link")
+  expect(tabLinks.map((link) => link.getAttribute("href"))).toEqual([
+    "/saneringsprojecten/1?zoekterm=Dam&pagina=3",
+    "/saneringsprojecten/1?zoekterm=Dam&pagina=3&tab=uitvoeringsprojecten",
+    "/saneringsprojecten/1?zoekterm=Dam&pagina=3&tab=contactpersoon",
+  ])
+  expect(tabLinks[0].getAttribute("aria-current")).toBe("page")
+  expect(screen.queryByText("de Vries")).toBeNull()
   expect(
     fetchMock.mock.calls.some(([input]) =>
-      /\/(adressen|uitvoeringsprojecten)\//.test(String(input)),
+      String(input).includes("/uitvoeringsprojecten/"),
     ),
   ).toBe(false)
 

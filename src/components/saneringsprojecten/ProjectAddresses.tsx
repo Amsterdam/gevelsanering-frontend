@@ -10,6 +10,7 @@ import {
 import { CloseIcon } from "@amsterdam/design-system-react-icons"
 import type { components } from "@/__generated__/apiSchema"
 import { useSaneringsprojectAdressen } from "@/api/hooks"
+import { addressColumns } from "@/components/addresses/addressColumns"
 import { RouterLink } from "@/components/DefaultLayout/RouterLink"
 import { SearchFilter } from "@/components/filters/SearchFilter"
 import { SelectFilter } from "@/components/filters/SelectFilter"
@@ -19,38 +20,8 @@ import { pageSizeOptions, useListParams } from "@/hooks/useListParams"
 
 type ProjectAddress = components["schemas"]["SaneringsAdres"]
 
-const NOT_PROVIDED = "-"
-
-/** The street and house number in PDOK notation, e.g. "Foppingadreef 26A-1". */
-function formatStreetAndNumber({
-  street_name,
-  number,
-  suffix_letter,
-  suffix,
-}: ProjectAddress["adres"]) {
-  const houseNumber =
-    number !== null &&
-    `${number}${suffix_letter ?? ""}${suffix ? `-${suffix}` : ""}`
-  return [street_name, houseNumber].filter(Boolean).join(" ")
-}
-
 const columns = [
-  {
-    key: "straat",
-    title: "Straat",
-    render: ({ adres }: ProjectAddress) =>
-      formatStreetAndNumber(adres) || NOT_PROVIDED,
-  },
-  {
-    key: "postcode",
-    title: "Postcode",
-    render: ({ adres }: ProjectAddress) => adres.postal_code || NOT_PROVIDED,
-  },
-  {
-    key: "stad",
-    title: "Stad",
-    render: ({ adres }: ProjectAddress) => adres.city || NOT_PROVIDED,
-  },
+  ...addressColumns((address: ProjectAddress) => address.adres),
   {
     key: "status",
     title: "Status",

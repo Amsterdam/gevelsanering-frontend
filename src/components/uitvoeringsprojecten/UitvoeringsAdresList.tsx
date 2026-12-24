@@ -9,18 +9,14 @@ import {
 } from "@amsterdam/design-system-react"
 import type { components } from "@/__generated__/apiSchema"
 import { PROJECTS_PAGE_SIZE, useUitvoeringsProjectAdressen } from "@/api/hooks"
+import { addressColumns } from "@/components/addresses/addressColumns"
 import { RouterLink } from "@/components/DefaultLayout/RouterLink"
 import { Table } from "@/components/Table/Table"
 
 type UitvoeringsAdres = components["schemas"]["UitvoeringsAdres"]
 
 const columns = [
-  {
-    key: "adres",
-    title: "Adres",
-    render: (adres: UitvoeringsAdres) =>
-      adres.sanerings_adres.adres.full_address,
-  },
+  ...addressColumns((adres: UitvoeringsAdres) => adres.sanerings_adres.adres),
   {
     key: "status",
     title: "Status",

@@ -10,8 +10,9 @@ Zoeken gebruikt de API-parameter `naam` en gebeurt tijdens het typen, na een kor
 pauze. De zoekterm, de pagina en het aantal items per pagina blijven bewaard in de
 URL (`zoekterm`, `pagina` en `perPagina`).
 
-Klik op 'Projectdetails' om `/saneringsprojecten/:id` te openen. Het tabblad
-'Contactpersoon' toont de contactgegevens. Het tabblad 'Uitvoeringsprojecten' toont de
+Klik op 'Projectdetails' om `/saneringsprojecten/:id` te openen. De pagina
+opent op het tabblad 'Adressen'. Het tabblad 'Contactpersoon' toont de
+contactgegevens. Het tabblad 'Uitvoeringsprojecten' toont de
 uitvoeringsprojecten binnen het
 saneringsproject uit `GET /api/v1/saneringsprojecten/{id}/uitvoeringsprojecten/`,
 met naam en aantal adressen (`num_adressen`). Contactpersonen staan niet in de

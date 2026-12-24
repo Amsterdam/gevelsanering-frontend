@@ -27,9 +27,9 @@ const TAB_PARAM = "tab"
 
 // The first tab is the default: it is not in the URL.
 const tabs = [
-  { id: "contactpersoon", label: "Contactpersoon" },
   { id: "adressen", label: "Adressen" },
   { id: "uitvoeringsprojecten", label: "Uitvoeringsprojecten" },
+  { id: "contactpersoon", label: "Contactpersoon" },
 ]
 
 function ContactPerson({ contact }: { contact: Project["contactpersoon"] }) {
@@ -43,14 +43,7 @@ function ContactPerson({ contact }: { contact: Project["contactpersoon"] }) {
         <Link href={`mailto:${contact.email}`}>{contact.email}</Link>
       ),
     },
-    {
-      label: "Telefoonnummer",
-      value: contact.telefoon && (
-        <Link href={`tel:${contact.telefoon.replace(/[^+\d]/g, "")}`}>
-          {contact.telefoon}
-        </Link>
-      ),
-    },
+    { label: "Telefoonnummer", value: contact.telefoon },
   ]
 
   return (
@@ -111,12 +104,12 @@ function ProjectDetails({ id }: { id: number }) {
 
   const renderTab = (project: Project) => {
     switch (activeTab.id) {
-      case "adressen":
-        return <ProjectAddresses projectId={id} />
       case "uitvoeringsprojecten":
         return <UitvoeringsProjectList projectId={id} />
-      default:
+      case "contactpersoon":
         return <ContactPerson contact={project.contactpersoon} />
+      default:
+        return <ProjectAddresses projectId={id} />
     }
   }
 
